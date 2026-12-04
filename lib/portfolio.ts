@@ -14,7 +14,7 @@ export const services = [
   { name: "Murals", detail: "Share your idea, wall dimensions and a photo of the space." },
 ] as const;
 
-type Category = "Visual Art" | "Studio" | "Film";
+type Category = "Visual Art" | "Graphics" | "Film";
 type Work = { title: string; category: Category; label: string; detail: string; href: string; theme: string; image?: string; alt?: string };
 export const work: Work[] = [
   {
@@ -24,7 +24,7 @@ export const work: Work[] = [
     theme: "art", image: "/studio/sketch-study.jpg", alt: "A light pencil sketch with a red outlined heart",
   },
   {
-    title: "Meet Percy", category: "Studio", label: "Artist portrait",
+    title: "Meet Percy", category: "Graphics", label: "Artist portrait",
     detail: "Get to know Percy Mathebula, the artist behind 4Ever Yung.",
     href: "/about/", theme: "photo", image: "/studio/percy-editorial.jpg",
     alt: "Percy seated in a red varsity jacket and trainers",

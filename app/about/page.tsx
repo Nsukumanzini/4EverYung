@@ -34,12 +34,12 @@ export default function About() {
       </div>
     </section>
 
-    <section className="shell about-studio" aria-labelledby="studio-story">
+    <section className="shell about-graphics" aria-labelledby="studio-story">
       <div className="exhibit-label light"><span>THE BUSINESS</span><span>GRAPHICS &amp; ART</span></div>
       <div className="studio-story-grid">
         <div><p className="tag">WHAT PERCY BUILT</p><h2 id="studio-story">4Ever Yung<br/><em>Graphics &amp; Art.</em></h2>
-          <p className="lede">The studio brings Percy’s painting into people’s lives: a portrait from a family photograph, an original wildlife piece, a pair of hand-painted shoes, or a wall transformed by a mural.</p>
-          <p>Commissions begin with the customer’s reference or idea. Percy works on canvas, paper or wood for portraits, and takes on wearable pieces and larger work for specific spaces. The studio offers delivery across South Africa; price, lead time and delivery are agreed directly with Percy.</p>
+          <p className="lede">The graphics brings Percy’s painting into people’s lives: a portrait from a family photograph, an original wildlife piece, a pair of hand-painted shoes, or a wall transformed by a mural.</p>
+          <p>Commissions begin with the customer’s reference or idea. Percy works on canvas, paper or wood for portraits, and takes on wearable pieces and larger work for specific spaces. The graphics offers delivery across South Africa; price, lead time and delivery are agreed directly with Percy.</p>
           <div className="about-links"><Link href="/shop/" className="button accent">Visit the shop</Link><Link href="/customization/" className="link">Explore customization</Link></div>
         </div>
         <figure className="studio-artifact">
@@ -47,7 +47,7 @@ export default function About() {
           <figcaption>FROM THE COLLECTION / SELECTED PAINTINGS</figcaption>
         </figure>
       </div>
-      <ul className="studio-services" aria-label="What the studio makes">{services.map(s=><li key={s.name}><h3>{s.name}</h3><p>{s.detail}</p></li>)}</ul>
+      <ul className="studio-services" aria-label="What the graphics makes">{services.map(s=><li key={s.name}><h3>{s.name}</h3><p>{s.detail}</p></li>)}</ul>
       <div className="about-archives"><h2>Explore the archive</h2><Link href="/gallery/" className="link">View the full gallery</Link><a className="link" href={socials.instagram}>Follow Percy on Instagram</a></div>
     </section>
   </div>;

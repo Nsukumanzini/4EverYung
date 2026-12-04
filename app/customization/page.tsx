@@ -21,7 +21,7 @@ export default function CustomizationPage() {
         </div>
         <figure className={styles.example}>
           <div><Image priority src="/portfolio/6181.webp" alt="White sneakers painted with colourful illustrated characters" fill sizes="(max-width: 700px) 90vw, 45vw" /></div>
-          <figcaption>From the studio · Hand-painted sneakers</figcaption>
+          <figcaption>From the graphics · Hand-painted sneakers</figcaption>
         </figure>
       </section>
       <section className={styles.brief} id="services" aria-labelledby="brief-title">

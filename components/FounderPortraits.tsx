@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 const portraits = [
   { src: "/studio/percy-editorial.jpg", alt: "Percy Mathebula in a red varsity jacket seated on outdoor benches", label: "Percy Mathebula · Red varsity jacket", position: "50% 49%" },
-  { src: "/studio/percy-portrait.jpg", alt: "Percy Mathebula in a blue cap and green jacket, in a studio portrait", label: "Percy Mathebula · Studio portrait", position: "50% 40%" },
+  { src: "/studio/percy-portrait.jpg", alt: "Percy Mathebula in a blue cap and green jacket, in a graphics portrait", label: "Percy Mathebula · Graphics portrait", position: "50% 40%" },
 ];
 
 export function FounderPortraits() {

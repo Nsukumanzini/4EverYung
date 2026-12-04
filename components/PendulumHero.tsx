@@ -70,7 +70,7 @@ export function PendulumHero(){
     if(cancelled)m.moved=false;
   }
 
-  return <section className="pend-hero shell" aria-label="4Ever Yung studio introduction">
+  return <section className="pend-hero shell" aria-label="4Ever Yung graphics introduction">
     <div className="pend-scene" ref={scene} data-exhibit={selected}
       style={{"--art":`url('/portfolio/${item.image}.webp')`} as React.CSSProperties}>
       <div className="pend-light" aria-hidden="true"/>

@@ -66,7 +66,7 @@
   border-top: 1px solid #bfb2c9;
 }
 .links a,.base a { display:inline-flex; align-items:center; min-height:44px; font-weight:750; }
-.links a { color:#342243; font-size:1rem; }
+.links a { gap:.45rem; color:#342243; font-size:1rem; }
 .base a { color:#40275a; }
 .museum a:hover { text-decoration:underline; text-underline-offset:.24em; }
 .museum a:focus-visible { outline:2px solid #693e93; outline-offset:4px; }
@@ -77,4 +77,66 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .plaque[data-entered="true"] { animation:none; }
+}
+
+.plaque { isolation: isolate; overflow: hidden; }
+.plaque > :not(.paint) { position: relative; z-index: 1; }
+.paint { position: absolute; inset: 0; overflow: hidden; z-index: -1; pointer-events: none; border-radius: inherit; display: flex; justify-content: space-around; }
+.paint span { width: 13%; height: 150%; margin-top: -130%; border-radius: 0 0 48% 48%; opacity: .3; filter: blur(8px); transform-origin: top; animation: pour 9s ease-in-out infinite alternate; }
+.paint span:nth-child(1) { background: #ff355e; animation-delay: -1s; }
+.paint span:nth-child(2) { background: #ff8b2c; animation-delay: -5s; }
+.paint span:nth-child(3) { background: #ffde35; animation-delay: -3s; }
+.paint span:nth-child(4) { background: #39ce80; animation-delay: -7s; }
+.paint span:nth-child(5) { background: #42a9ff; animation-delay: -2s; }
+.paint span:nth-child(6) { background: #6656e5; animation-delay: -6s; }
+.paint span:nth-child(7) { background: #d34bdf; animation-delay: -4s; }
+@keyframes pour { from { transform: translateY(-10%) scaleY(.5); } to { transform: translateY(60%) scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .paint span { animation: none; transform: translateY(40%); } }
+
+/* Rounded highlights and shadows give each paint stream a wet, raised surface. */
+.paint span {
+  width: 8%;
+  opacity: .68;
+  filter: none;
+  background-color: var(--paint);
+  background-image:
+    radial-gradient(ellipse 48% 4% at 35% 98%, #ffffffaa, transparent 70%),
+    linear-gradient(90deg, #00000040, transparent 20%, #ffffffa8 35%, #ffffff21 50%, transparent 72%, #00000055);
+  box-shadow: inset 3px 0 6px #ffffff77, inset -6px -5px 9px #00000045, 3px 5px 8px #22142d40;
+}
+.paint span:nth-child(1) { --paint: #f23753; background-color: var(--paint); }
+.paint span:nth-child(2) { --paint: #ff8629; background-color: var(--paint); }
+.paint span:nth-child(3) { --paint: #ffd635; background-color: var(--paint); }
+.paint span:nth-child(4) { --paint: #26c879; background-color: var(--paint); }
+.paint span:nth-child(5) { --paint: #329cf2; background-color: var(--paint); }
+.paint span:nth-child(6) { --paint: #6654d9; background-color: var(--paint); }
+.paint span:nth-child(7) { --paint: #ce4bd9; background-color: var(--paint); }
+
+/* Bold, dimensional brush marks with irregular paint-loaded edges. */
+.paint span {
+  width: 15%;
+  height: 175%;
+  margin-top: -142%;
+  border-radius: 45% 55% 38% 62% / 5% 8% 22% 18%;
+  opacity: .94;
+  background-image:
+    radial-gradient(ellipse 35% 9% at 34% 96%, #fff9, transparent 76%),
+    linear-gradient(100deg, #0005 0%, #ffffff55 18%, transparent 42%, #fff7 58%, #0004 100%);
+  box-shadow: inset 4px 0 7px #ffffff66, inset -6px 0 10px #150d2444, 5px 7px 11px #20152c55;
+  animation: brushStroke 8s ease-in-out infinite alternate;
+}
+.paint span:nth-child(1) { --paint: #ff1744; background-color:var(--paint); transform:rotate(-8deg); }
+.paint span:nth-child(2) { --paint: #ff6d00; background-color:var(--paint); transform:rotate(5deg); }
+.paint span:nth-child(3) { --paint: #ffea00; background-color:var(--paint); transform:rotate(-3deg); }
+.paint span:nth-child(4) { --paint: #00c853; background-color:var(--paint); transform:rotate(7deg); }
+.paint span:nth-child(5) { --paint: #00b0ff; background-color:var(--paint); transform:rotate(-6deg); }
+.paint span:nth-child(6) { --paint: #4527a0; background-color:var(--paint); transform:rotate(4deg); }
+.paint span:nth-child(7) { --paint: #d500f9; background-color:var(--paint); transform:rotate(-4deg); }
+@keyframes brushStroke {
+  0% { translate: 0 -8%; scale: .82 .65; }
+  55% { translate: 1% 28%; scale: 1.08 1.05; }
+  100% { translate: -2% 68%; scale: .9 1.28; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paint span { animation: none; translate: 0 42%; scale: 1 1.1; }
 }

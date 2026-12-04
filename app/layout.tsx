@@ -1,48 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import AudioPlayer from "@/components/AudioPlayer";
-import BottomPillNavigation from "@/components/BottomPillNavigation";
-import CustomCursor from "@/components/CustomCursor";
-import LoadingScreen from "@/components/LoadingScreen";
-import SiteFooter from "@/components/SiteFooter";
-import TopNavigation from "@/components/TopNavigation";
+import { StudioNav } from "@/components/StudioNav";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-export const metadata: Metadata = {
-  title: "4Ever Yung Graphics & Art PTY LTD",
-  description: "Modern art gallery website for 4Ever Yung Graphics & Art PTY LTD",
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <LoadingScreen />
-        <div className="hidden md:block">
-          <CustomCursor />
-        </div>
-        <TopNavigation />
-        <main className="min-h-screen px-3 pb-40 pt-20 sm:px-6 sm:pb-36 sm:pt-24">{children}</main>
-        <SiteFooter />
-        <BottomPillNavigation />
-        <AudioPlayer />
-      </body>
-    </html>
-  );
+import { StudioCreditsFooter } from "@/components/StudioCreditsFooter";
+export const metadata: Metadata = {title:{default:"4Ever Yung | Visual Art, Photography & Film",template:"%s | 4Ever Yung"},description:"4Ever Yung is the creative studio of Percy Thebu Mapercent. Explore visual art, photography and film."};
+export default function Layout({children}:{children:React.ReactNode}){
+return <html lang="en-ZA"><body><a className="skip" href="#content">Skip to content</a><StudioNav/><main id="content">{children}</main><StudioCreditsFooter/></body></html>;
 }

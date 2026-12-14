@@ -6,7 +6,6 @@ export type Work = {
   slug: string
   medium: string
   series: string
-  frameRatio?: number
   ratio: number
   alternate?: string
   note: string
@@ -42,8 +41,7 @@ export const rooms: Room[] = [
         artist: "Percy Mathebula",
         slug: exhibition[0].title.toLowerCase().replace(/’/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
         medium: "Painting",
-        ratio: 0.7092219885851607,
-        frameRatio: 1.4397905759162304,
+        ratio: 1702 / 2400,
         alternate: '7111',
       },
       {
@@ -52,8 +50,7 @@ export const rooms: Room[] = [
         artist: "Percy Mathebula",
         slug: exhibition[8].title.toLowerCase().replace(/’/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
         medium: "Painting",
-        ratio: 0.7117296222664016,
-        frameRatio: 0.9145454545454546,
+        ratio: 716 / 1006,
       },
       {
         ...exhibition[1],
@@ -61,8 +58,7 @@ export const rooms: Room[] = [
         artist: "Percy Mathebula",
         slug: exhibition[1].title.toLowerCase().replace(/’/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
         medium: "Painting",
-        ratio: 0.7140039447731755,
-        frameRatio: 0.9151572926596759,
+        ratio: 724 / 1014,
       },
     ],
   },
@@ -81,8 +77,7 @@ export const rooms: Room[] = [
         artist: "Percy Mathebula",
         slug: exhibition[2].title.toLowerCase().replace(/’/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
         medium: "Triptych",
-        ratio: 0.9010848755583918,
-        frameRatio: 0.9145454545454546,
+        ratio: 1412 / 1567,
       },
       {
         ...exhibition[3],
@@ -90,8 +85,7 @@ export const rooms: Room[] = [
         artist: "Percy Mathebula",
         slug: exhibition[3].title.toLowerCase().replace(/’/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
         medium: "Painting",
-        ratio: 0.7129909365558912,
-        frameRatio: 0.9151572926596759,
+        ratio: 1180 / 1655,
       },
       {
         ...exhibition[9],
@@ -99,8 +93,7 @@ export const rooms: Room[] = [
         artist: "Percy Mathebula",
         slug: exhibition[9].title.toLowerCase().replace(/’/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
         medium: "Mixed media",
-        ratio: 0.7129909365558912,
-        frameRatio: 0.7090909090909091,
+        ratio: 1180 / 1655,
       },
     ],
   },
@@ -119,8 +112,7 @@ export const rooms: Room[] = [
         artist: "Percy Mathebula",
         slug: exhibition[5].title.toLowerCase().replace(/’/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
         medium: "Painting",
-        ratio: 0.7195273631840796,
-        frameRatio: 1.332794830371567,
+        ratio: 1727 / 2400,
       },
       {
         ...exhibition[7],
@@ -128,8 +120,7 @@ export const rooms: Room[] = [
         artist: "Percy Mathebula",
         slug: exhibition[7].title.toLowerCase().replace(/’/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
         medium: "Painting",
-        ratio: 0.7192880070032098,
-        frameRatio: 0.7496969696969698,
+        ratio: 1726 / 2400,
       },
       {
         ...exhibition[6],
@@ -137,8 +128,7 @@ export const rooms: Room[] = [
         artist: "Percy Mathebula",
         slug: exhibition[6].title.toLowerCase().replace(/’/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
         medium: "Painting",
-        ratio: 0.7012401352874859,
-        frameRatio: 0.7496969696969698,
+        ratio: 622 / 887,
       },
     ],
   },
@@ -157,8 +147,7 @@ export const rooms: Room[] = [
         artist: "Percy Mathebula",
         slug: exhibition[4].title.toLowerCase().replace(/’/g, '').replace(/[^a-z]+/g, '-').replace(/-$/, ''),
         medium: "Painting",
-        ratio: 0.7066666666666667,
-        frameRatio: 0.7193939393939394,
+        ratio: 689 / 975,
       },
       {
         id: "6181",
@@ -168,7 +157,7 @@ export const rooms: Room[] = [
         slug: "painted-sneakers",
         medium: "Custom Shoes",
         note: "A pair of white sneakers painted with colourful illustrated details. Request a custom design. Tell Percy your shoe size and whether you have a pair to customise.",
-        ratio: 0.751503006012024,
+        ratio: 1125 / 1497,
       },
       {
         id: "6178",
@@ -178,7 +167,7 @@ export const rooms: Room[] = [
         slug: "botanical-portraits",
         medium: "Paintings",
         note: "Portrait with brightly coloured birds on a yellow canvas. Ask about this series or commission a portrait from your own reference.",
-        ratio: 0.9145454545454546,
+        ratio: 1509 / 1650,
       },
     ],
   },
@@ -199,7 +188,7 @@ export const rooms: Room[] = [
         slug: "painted-slip-ons",
         medium: "Custom Shoes",
         note: "Black slip-ons with hand-painted panels, surrounded by paint jars. Request a quote for your own hand-painted slip-ons. Include a colour or design idea.",
-        ratio: 1.3345195729537367,
+        ratio: 1125 / 843,
       },
       {
         id: "6184",
@@ -209,7 +198,7 @@ export const rooms: Room[] = [
         slug: "painted-slip-ons",
         medium: "Custom Shoes",
         note: "Close-up of red, blue and gold details on the painted slip-ons. Request a quote for your own hand-painted slip-ons. Include a colour or design idea.",
-        ratio: 0.751503006012024,
+        ratio: 1125 / 1497,
       },
       {
         id: "6183",
@@ -219,7 +208,7 @@ export const rooms: Room[] = [
         slug: "painted-slip-ons",
         medium: "Custom Shoes",
         note: "Side views of the painted slip-ons with brushes and paints. Request a quote for your own hand-painted slip-ons. Include a colour or design idea.",
-        ratio: 0.6957328385899815,
+        ratio: 1125 / 1617,
       },
     ],
   },

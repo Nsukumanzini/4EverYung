@@ -50,7 +50,7 @@ function build(room: Room) {
     bevel(ring([x - 1, y - 1, x2 + 1, y2 + 1], 0, 0.28), rim)
     bevel(rim, lip)
     bevel(lip, ring(canvas, step - 5, 0.55))
-    rect(surface, canvas, step - 5)
+    rect(surface, canvas, step - 5, 6 + mounts.length)
     const vec = (u: number, v: number) => new Vector3(...surface(u, v, step))
     mounts.push({
       corners: [vec(x, y), vec(x2, y), vec(x2, y2), vec(x, y2)],

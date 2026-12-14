@@ -3,7 +3,7 @@ import { Matrix4 } from 'three'
 import { rooms, wrap } from './collection'
 import { clamp } from './ui'
 import { halls } from './architecture'
-import { bay, entry, doorHalf, lintel, X, Y } from './plan'
+import { feature, surround, bay, entry, doorHalf, lintel, X, Y } from './plan'
 import { fit } from './walk'
 
 const vertex = `#version 300 es
@@ -21,6 +21,9 @@ void main(){
 const fragment = `#version 300 es
 precision highp float;
 uniform sampler2D atlas;
+uniform sampler2D painting;
+uniform float selected;
+uniform vec4 aperture;
 uniform vec4 hall;
 uniform vec3 eye;
 uniform float wing;
@@ -31,6 +34,14 @@ float mirrored(float n){return 1.-abs(mod(n,2.)-1.);}
 void main(){
  float kind=surface.z, k=surface.w, H=hall.z, ref=hall.w;
  vec2 uv=surface.xy;
+ // Each canvas has its own material id. The room map remains visible while the print loads.
+ if(kind>5.5){
+   if(abs(kind-selected)<.25){
+     color=texture(painting,(uv-aperture.xy)/aperture.zw);
+     return;
+   }
+   kind=0.;
+ }
  float wall=min(hall.y-p.x,p.x-hall.x);
  float door=1.-smoothstep(180.,335.,abs(p.z-660.));
  float lengthwise = 1.-smoothstep(0.,395.,abs(hall.y-p.x));
@@ -89,8 +100,8 @@ const smallDevice = matchMedia('(pointer:coarse), (max-width: 900px)').matches
 export const resolution = (w: number, h: number, dpr: number, compact: boolean) => {
   const scale = Math.min(
     dpr,
-    compact ? 1.8 : 2,
-    Math.sqrt((compact ? 950000 : 3200000) / (w * h)),
+    compact ? 2.4 : 2,
+    Math.sqrt((compact ? 1650000 : 4000000) / (w * h)),
     3840 / Math.max(w, h),
   )
   return [Math.max(1, Math.floor(w * scale)), Math.max(1, Math.floor(h * scale))]
@@ -131,6 +142,9 @@ function device(canvas: HTMLCanvasElement, wake: () => void) {
     gl!.bufferData(gl!.ARRAY_BUFFER, mesh, gl!.STATIC_DRAW)
     return { buffer, count: mesh.length / 7 }
   }
+  const selected = uniform('selected')
+  const aperture = uniform('aperture')
+  gl.uniform1i(uniform('painting'), 1)
   const geometry = halls.map((space) => [make(space.front), make(space.wing)])
   const decorate = installation(gl, wake)
   gl.enableVertexAttribArray(0)
@@ -158,7 +172,7 @@ function device(canvas: HTMLCanvasElement, wake: () => void) {
     free(texture: Surface) {
       if (texture.map) gl.deleteTexture(texture.map)
     },
-    draw(texture: Surface, index: number, side: number, mvp: Matrix4, camera: Matrix4) {
+    draw(texture: Surface, index: number, side: number, mvp: Matrix4, camera: Matrix4, slot: number, print?: Surface) {
       if (!texture.map) {
         texture.map = gl.createTexture()!
         gl.bindTexture(gl.TEXTURE_2D, texture.map)
@@ -168,6 +182,24 @@ function device(canvas: HTMLCanvasElement, wake: () => void) {
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texture.image)
       } else gl.bindTexture(gl.TEXTURE_2D, texture.map)
+      gl.activeTexture(gl.TEXTURE1)
+      if (print && !print.map) {
+        print.map = gl.createTexture()!
+        gl.bindTexture(gl.TEXTURE_2D, print.map)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, print.image)
+        gl.generateMipmap(gl.TEXTURE_2D)
+      }
+      gl.bindTexture(gl.TEXTURE_2D, print?.map ?? texture.map!)
+      gl.activeTexture(gl.TEXTURE0)
+      gl.uniform1f(selected, print ? 6 + slot : -1)
+      if (print) {
+        const room = rooms[index]
+        const [x,y,r,b] = slot ? surround(room, slot).canvas : feature(room).canvas
+        gl.uniform4f(aperture, x + (slot === 2 ? bay : 0), y, r-x, b-y)
+      }
       const { buffer, count } = geometry[index][side]
       const { L, R, H, eye: ref } = halls[index]
       const a = camera.elements
@@ -247,6 +279,7 @@ export function renderer(container: HTMLElement, wake: () => void) {
   let last = ''
   // Two detailed maps are sufficient, even inside a doorway. Prepare the
   // adjoining room as soon as the last painting is approached.
+  let focusRoom = 0, focusSlot = 0, printPath = ''
   function prepare(stop: number) {
     const i = wrap(Math.floor(stop / 3)),
       n = wrap(i + 1)
@@ -254,10 +287,15 @@ export function renderer(container: HTMLElement, wake: () => void) {
     load(path(i,0,true))
     load(path(i,1,true))
     if(s>1.18)load(path(n,0,true))
-    const key = i + ':' + (s >= 1.69 ? 'exit' : 'room')
+    focusRoom = wrap(Math.floor(Math.round(stop) / 3))
+    focusSlot = wrap(Math.round(stop), 3)
+    const work = rooms[focusRoom].works[focusSlot ? 3 - focusSlot : 0]
+    printPath = '/museum/' + (smallDevice ? 'zoom' : 'art') + '/' + work.id + '.webp'
+    const key = printPath + i + ':' + (s >= 1.69 ? 'exit' : 'room')
     if (key === last) return
     last = key
     const wanted = s >= 1.69 ? [path(i, 1), path(n, 0)] : [path(i, 0), path(i, 1)]
+    wanted.push(printPath)
     for (const url of full) {
       if (wanted.includes(url)) continue
       const item = ready.get(url)
@@ -288,7 +326,7 @@ export function renderer(container: HTMLElement, wake: () => void) {
   function drawRoom(i: number, view: Matrix4, camera: Matrix4) {
     for (let part = 0; part < 2; part++) {
       const img = texture(i, part)
-      if (img) gpu!.draw(img, i, part, view, camera)
+      if (img) gpu!.draw(img, i, part, view, camera, focusSlot, i === focusRoom ? ready.get(printPath) : undefined)
     }
   }
   // The software path uses the same stops. Reveal the next gallery inside

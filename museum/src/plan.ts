@@ -12,7 +12,7 @@ export const doorHalf = 212,
   lintel = 548
 export function surround(room: Room, slot: number) {
   const modern = room.id === 'modern'
-  const ratio = room.works[3 - slot].frameRatio ?? room.works[3 - slot].ratio
+  const ratio = room.works[3 - slot].ratio
   const h = Math.min(modern ? 343 : 328, 427 / ratio)
   const w = h * ratio
   const border = modern ? 6 : 30
@@ -24,7 +24,7 @@ export function surround(room: Room, slot: number) {
 // Keep the original height, centre and moulding thickness on the feature wall.
 export function feature(room: Room) {
   const [l, t, r, b] = room.canvas
-  const inset = Math.round((r - l - (b - t) * (room.works[0].frameRatio ?? room.works[0].ratio)) / 2)
+  const inset = (r - l - (b - t) * room.works[0].ratio) / 2
   const narrow = ([x, y, z, w]: Rect): Rect => [x + inset, y, z - inset, w]
   return { canvas: narrow(room.canvas), frame: narrow(room.frame), inset }
 }

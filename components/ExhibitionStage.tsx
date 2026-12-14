@@ -102,7 +102,7 @@ export function ExhibitionStage() {
       <div className={styles.beams} aria-hidden="true"/>
       <div className={styles.floor} aria-hidden="true"/>
       <header className={styles.top}>
-        <div><p>4Ever Yung · Digital exhibition</p><h1 id="gallery-title">The Gallery</h1></div>
+        <div><p>4Ever Yung · Digital exhibition</p><h1 id="gallery-title">The Collection</h1></div>
         <span className={styles.guide} aria-hidden="true"><span>↓</span> Scroll to walk</span>
       </header>
       <div className={styles.camera} aria-hidden="true">

@@ -1,0 +1,105 @@
+a.fy-dock {
+  position: fixed;
+  z-index: 9999;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  right: 18px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #27d971, #008449);
+  box-shadow:
+    inset 0 2px 3px #ffffff70,
+    0 6px 22px #15082055;
+  perspective: 150px;
+  color: white;
+  text-decoration: none;
+  pointer-events: auto;
+}
+a.fy-dock.tour {
+  bottom: max(104px, 14vh);
+}
+a.fy-dock.filled {
+  background: radial-gradient(at 35% 20%, #7c538d, #261430 76%);
+}
+.fy-dock b {
+  position: absolute;
+  top: -5px;
+  right: -4px;
+  background: #dcfa32;
+  color: #20122a;
+  font: bold 12px/22px Arial;
+  min-width: 22px;
+  border-radius: 22px;
+  text-align: center;
+}
+.fy-model {
+  position: relative;
+  width: 25px;
+  height: 17px;
+  transform-style: preserve-3d;
+  transform: rotateX(-22deg) rotateY(-30deg);
+  animation: fy-turn 5s ease-in-out infinite alternate;
+}
+.fy-model i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: repeating-linear-gradient(90deg, #dcfa32 0 3px, #899914 3px 5px);
+  border: 2px solid #f6ffbf;
+  transform: translateZ(8px);
+}
+.fy-model i:nth-child(2) {
+  transform: translateZ(-8px);
+}
+.fy-model i:nth-child(3),
+.fy-model i:nth-child(4) {
+  width: 16px;
+  transform: translateX(-8px) rotateY(90deg);
+}
+.fy-model i:nth-child(4) {
+  transform: translateX(17px) rotateY(90deg);
+}
+.fy-model i:first-child:after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: white;
+  border-radius: 50%;
+  left: 1px;
+  bottom: -10px;
+  box-shadow: 14px 0 white;
+}
+.fy-model i:first-child:before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 4px;
+  border-top: 3px solid white;
+  border-right: 3px solid white;
+  left: -10px;
+  top: -8px;
+}
+@keyframes fy-turn {
+  to {
+    transform: translateY(-3px) rotateX(-24deg) rotateY(32deg);
+  }
+}
+@media (max-width: 740px) {
+  a.fy-dock {
+    width: 46px;
+    height: 46px;
+    right: 12px;
+    bottom: 12px;
+  }
+  dialog[open] a.fy-dock {
+    bottom: 74px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fy-model {
+    animation: none;
+  }
+}

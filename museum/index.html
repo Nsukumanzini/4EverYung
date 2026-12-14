@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Gallery | 4Ever Yung Graphics & Art</title>
+    <meta
+      name="description"
+      content="Walk through five rooms of paintings, murals and hand-painted footwear by Percy Mathebula of 4Ever Yung."
+    />
+    <meta name="theme-color" content="#130d09" />
+    <link rel="icon" href="/mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="/preview/salon.webp" as="image" />
+  </head>
+  <body>
+    <main id="gallery" aria-label="Gallery tour">
+      <div id="stage">
+        <div id="world" aria-hidden="true"></div>
+        <div id="motes" aria-hidden="true"></div>
+        <div id="hits"></div>
+      </div>
+      <div id="shade"></div>
+      <section hidden id="reception" aria-label="Reception">
+        <div id="lobby-view">
+          <div class="founder-photo" role="img" aria-label="Percy Mathebula welcoming visitors at reception">
+            <div class="host-pose" aria-hidden="true">
+              <div class="host-torso"></div>
+              <div class="host-neck">
+                <div class="host-greeting">
+                  <div class="host-head">
+                    <i class="host-lid near-eye"></i>
+                    <i class="host-lid far-eye"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button
+            id="desk-book"
+            data-action="about"
+            aria-haspopup="dialog"
+            aria-label="Open the About book for 4Ever Yung and Percy Mathebula"
+          >
+            <span><img src="/studio/4ever-yung-logo-transparent.png" alt="" />About</span>
+          </button>
+          <img
+            id="wall-logo"
+            src="/studio/4ever-yung-logo-transparent.png"
+            alt="4Ever Yung Graphics &amp; Art"
+          />
+        </div>
+        <div id="lobby-floor"></div>
+        <div id="west" class="leaf"><i></i></div>
+        <div id="east" class="leaf"><i></i></div>
+        <div id="welcome">
+          <p>An exhibition by Percy Mathebula</p>
+          <h2>Art beyond the frame<span>.</span></h2>
+          <div>
+            <button id="enter-tour">Enter the gallery</button
+            ><button class="glass" id="browse">Collection</button>
+          </div>
+        </div>
+      </section>
+      <header>
+        <a href="/" target="_top" class="wordmark" aria-label="4Ever Yung home"
+          ><img src="/studio/4ever-yung-logo-transparent.png" alt="4Ever Yung Graphics &amp; Art" /></a>
+        <nav aria-label="Main">
+          <a href="/" target="_top">Home</a>
+          <a href="/gallery/" target="_top" aria-current="page">Gallery</a>
+          <a href="/contact/" target="_top">Contact</a>
+          <a href="/about/" target="_top">About</a>
+          <a href="/customization/" target="_top">Customization</a>
+        </nav>
+        <div class="tools">
+          <button id="favorites" data-action="collection" aria-label="Artwork collection"></button>
+          <button id="sound" aria-pressed="false" aria-label="Ambient sound">
+            <span class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span
+            ><span>Sound off</span>
+          </button>
+          <button id="expand" aria-label="Enter fullscreen"></button>
+          <button id="menu" aria-label="Open menu"></button>
+        </div>
+      </header>
+      <button hidden class="plaque glass" aria-haspopup="dialog"></button>
+      <footer>
+        <div class="room-info" aria-live="polite" aria-atomic="true"></div>
+        <div class="navigation">
+          <button class="circle" id="previous" aria-label="Previous artwork"></button>
+          <div id="steps" aria-label="Jump to room" role="group"></div>
+          <button class="circle" id="next" aria-label="Next artwork"></button>
+        </div>
+        <button class="pill" id="index" data-action="rooms">Room index</button>
+      </footer>
+    </main>
+    <dialog id="panel" aria-labelledby="panel-title"></dialog>
+    <dialog id="viewer" aria-labelledby="art-title"></dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

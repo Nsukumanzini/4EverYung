@@ -51,3 +51,26 @@
 @media(prefers-reduced-motion:reduce){.cardButton .art,.cardButton:hover .art,.cardButton:focus-visible .art{transform:none;transition:none}.open{transition:none}}
 
 .detailBar button,.views button{display:inline-flex;justify-content:center;align-items:center;gap:6px}
+
+:global(body):has(.museum) {
+  overflow: hidden;
+  background: #130d09;
+}
+:global(body):has(.museum) > header,
+:global(body):has(.museum) > footer {
+  display: none;
+}
+.museum {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+}
+.museum iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.cartRow{display:flex;gap:12px;align-items:center;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #ffffff42}
+.cartRow img{object-fit:cover;border-radius:6px}
+.cartRow button{color:inherit;cursor:pointer;background:none;border:none;text-decoration:underline;margin-left:auto}

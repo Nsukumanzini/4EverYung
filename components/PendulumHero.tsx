@@ -92,8 +92,6 @@ export function PendulumHero(){
       <div className="pend-bottom"><span className="pend-hint">{active?"Drag the tile to swing it. Tap to change collections.":"Tap the tile or choose a collection."}</span>
       <div className="pend-tabs" aria-label="Featured collections">{exhibits.map((e,i)=><button key={e.id} type="button" aria-pressed={selected===i} onClick={()=>select(i)}>{e.name}</button>)}</div></div>
     </div>
-    <div className="pend-meta"><div><p className="tag">ON DISPLAY</p><p>{item.name === "Paintings" ? "Botanical portraits by Percy Mathebula" : item.name === "Custom shoes" ? "Hand-painted footwear by Percy Mathebula" : "Exterior mural by Percy Mathebula"}</p></div>
-      <Link className="button accent" href={`/shop/#${item.id}`}>Shop {item.name.toLowerCase()}</Link>
-    </div>
+
   </section>;
 }

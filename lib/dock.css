@@ -103,3 +103,43 @@ a.fy-dock.filled {
     animation: none;
   }
 }
+
+/* WhatsApp mark from Simple Icons. Keep the filled cart's distinct palette. */
+a.fy-dock:not(.filled) {
+  background:linear-gradient(150deg,#26d874,#08a75a 85%);
+  border:1px solid #ffffff90;
+  box-shadow:0 6px 18px #0a24273d,0 2px 4px #001d1724,inset 0 1px 2px #fff4;
+}
+a.fy-dock:not(.filled) svg {width:57%;height:57%;display:block}
+a.fy-dock:focus-visible {outline:3px solid #dbfa32;outline-offset:4px}
+.fy-scroll {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  white-space:nowrap;
+  font:600 10px/1.1 Arial,sans-serif;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  border-radius:30px;
+  padding:8px 14px;
+  color:#fffaf3;
+  background:#201629cf;
+  border:1px solid #fff5;
+  box-shadow:0 3px 12px #170e1b22;
+  pointer-events:none;
+}
+.fy-scroll:after {
+  content:"";
+  width:12px;height:17px;
+  background:linear-gradient(#dbfa32,#dbfa32) center/1.5px 14px no-repeat,
+    linear-gradient(45deg,transparent 41%,#dbfa32 42% 59%,transparent 60%) left bottom/6px 7px no-repeat,
+    linear-gradient(-45deg,transparent 41%,#dbfa32 42% 59%,transparent 60%) right bottom/6px 7px no-repeat;
+}
+@media(prefers-reduced-motion:no-preference){
+  a.fy-dock:not(.filled){transition:transform .22s ease,box-shadow .22s ease}
+  a.fy-dock:not(.filled):hover{transform:translateY(-3px) scale(1.04)}
+  .fy-scroll{transition:opacity .4s ease}
+  .fy-scroll:after{animation:fy-down 1.75s ease-in-out infinite}
+}
+@keyframes fy-down{0%,100%{transform:translateY(-2px)}50%{transform:translateY(2px)}}

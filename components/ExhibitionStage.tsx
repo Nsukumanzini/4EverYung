@@ -56,6 +56,7 @@ export function ExhibitionStage() {
     };
     const draw = () => {
       frame = 0;
+      if(window.scrollY + inset - top > 24) path.dataset.walked = "true";
       if (media.matches) return;
       const local = clamp((window.scrollY + inset - top) / span,0,1);
       // Hold the opening and closing artworks in focus at either end of the walk.
@@ -103,7 +104,7 @@ export function ExhibitionStage() {
       <div className={styles.floor} aria-hidden="true"/>
       <header className={styles.top}>
         <div><p>4Ever Yung · Digital exhibition</p><h1 id="gallery-title">The Collection</h1></div>
-        <span className={styles.guide} aria-hidden="true"><span>↓</span> Scroll to walk</span>
+        <span className={`fy-scroll ${styles.guide}`}>Scroll down</span>
       </header>
       <div className={styles.camera} aria-hidden="true">
         <div className={styles.rail}>

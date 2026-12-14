@@ -1,6 +1,6 @@
 import { Matrix4, Vector3 } from 'three'
 import { works, wrap, type Work } from './collection'
-import { get, icon, clamp, reduced } from './ui'
+import { get, clamp, reduced } from './ui'
 import { renderer } from './renderer'
 import { halls } from './architecture'
 import { camera, position, fit } from './walk'
@@ -12,7 +12,6 @@ function targets(open: (work: Work) => void) {
   return works.map((work) => {
     const button = document.createElement('button')
     button.hidden = true
-    button.innerHTML = `<span class="beacon">${icon('plus', 20)}</span><span class="tip">View artwork</span>`
     button.ariaLabel = 'View ' + work.title + ' by ' + work.artist
     button.onclick = () => open(work)
     get('#hits').append(button)
@@ -172,16 +171,11 @@ export function tour(
           h,
           true,
         )
-        point.set(cx, lower, 0)
       } else {
         place(buttons[current], mount.corners, w, h, true)
         if (!s) room.lateral.forEach((corners, k) => place(buttons[i * 3 + 2 - k], corners, w, h, false))
-        point.copy(mount.foot).applyMatrix4(view)
-        point.set((point.x + 1) * w * 0.5, (1 - point.y) * h * 0.5, 0)
       }
-      const cx = clamp(point.x, plaque.offsetWidth / 2 + 8, w - plaque.offsetWidth / 2 - 8)
-      plaque.style.left = cx + 'px'
-      plaque.style.top = point.y + 'px'
+      plaque.classList.toggle('flat', scene.flat)
       plaque.style.setProperty('--shine', 40 + x * 35 + '%')
     }
     dust.style.transform = 'translate(' + -x * 18 + 'px,' + -y * 15 + 'px)'

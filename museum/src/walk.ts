@@ -13,26 +13,28 @@ const TAU = 2 * Math.PI
 const setback = 715
 export const camera = new PerspectiveCamera(48, 1, 2, 6800)
 
+const stacked = (w:number,h:number) => (w < 800 && h > 560) || w/h <= 1.14
+
 export function fit(index: number, slot: number, w: number, h: number) {
   const { mounts } = halls[index],
     m = mounts[slot]
-  const aspect = w / h,
-    portrait = clamp((1.28 - aspect) / 0.65, 0, 1)
-  const compact = h < 880 && w <= 760 && (h > 560 || aspect <= 1)
-  const sy =
-    (compact ? (aspect < 0.65 ? 0.46 : 0.425) : 0.49) - 0.03 * portrait + 0.037 * clamp(aspect - 1.78, 0, 1)
+  const aspect = w/h
+  const column=stacked(w,h)
+  const widthLimit = column ? .76 : .53
+  const heightLimit = column ? .32 : .49
+  const origin = (scale:number) => (column ? .323 : .49) + (m.center.y-halls[index].eye)*scale/h
   if (!slot) {
     const visibleWidth = clamp(1090 * aspect, 890, 1600)
     const visibleHeight = clamp(visibleWidth / aspect, 830, Math.max(975, (visibleWidth / aspect) * 0.8))
     const scale = Math.min(
-      (w * 0.68) / m.width,
+      (w * widthLimit) / m.width,
       Math.max(w / visibleWidth, h / visibleHeight),
-      (h * 0.49) / m.height,
+      (h * heightLimit) / m.height,
     )
-    return { sx: scale, sy: scale, origin: sy }
+    return { sx: scale, sy: scale, origin: origin(scale) }
   }
-  const size = Math.min((w * 0.72) / m.width, (h * (w < 760 && aspect > 1 ? 0.43 : 0.48)) / m.height)
-  return { sx: size, sy: size, origin: sy - (index === 1 ? 0.026 : 0) }
+  const size = Math.min((w * widthLimit) / m.width, (h * heightLimit) / m.height)
+  return { sx: size, sy: size, origin: origin(size) }
 }
 
 // A walk is parameterised by distance along the route, not a timer for
@@ -119,6 +121,8 @@ export function position(
   camera.fov = (2 * Math.atan(h / (2 * fy)) * 180) / Math.PI
   camera.aspect = w / fx / (h / fy)
   camera.updateProjectionMatrix()
+  // Reserve the right third for the label, easing back to centre during each turn.
+  camera.projectionMatrix.elements[8] = stacked(w,h) ? 0 : .29*(1-motion)*(1-arrival)
   camera.projectionMatrix.elements[9] = 2 * sy - 1
   camera.updateMatrixWorld()
   return { i, s, fx, fy, sy: sy * h, pace }

@@ -824,3 +824,76 @@ h1 {
   .tools { gap: 8px; }
   .wordmark img { width: 74px; }
 }
+
+#tour-guide{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--edge) + 76px);z-index:1}
+.at-desk #tour-guide{display:none}
+#tour-guide.dismissed{opacity:0}
+#tour-guide.dismissed:after{animation:none}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ #tour-guide{bottom:calc(21vh + 28px)}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #tour-guide{bottom:68px;left:24px;transform:none;font-size:9px;padding:3px 9px}
+}
+
+/* The label is part of the tour, with the artwork viewer still available on tap. */
+.plaque.glass {
+  position:absolute;top:49%;right:4%;width:min(30%,440px);
+  transform:translateY(-50%);margin:0;overflow:hidden;
+  padding:clamp(19px,2vw,34px);text-align:left;align-items:flex-start;
+  gap:8px;border-radius:26px;background-color:rgb(22 14 24 / 70%);
+  -webkit-backdrop-filter:blur(19px) saturate(165%);
+  backdrop-filter:blur(19px) saturate(165%);
+}
+.plaque.glass[hidden]{display:none}
+.plaque.glass:after{
+  position:absolute;content:'';inset:-70%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 32% 28%,#ffc47669,transparent 28%),
+    radial-gradient(ellipse at 63% 70%,#ae8cff55,transparent 30%),
+    radial-gradient(ellipse at 70% 26%,#84ffed38,transparent 24%),
+    linear-gradient(112deg,transparent 40%,#fff2 49%,transparent 54%);
+  animation:glass-current 9s ease-in-out infinite alternate
+}
+@keyframes glass-current {
+  from{transform:translate(-10%,6%) rotate(-14deg)}
+  to{transform:translate(12%,-7%) rotate(20deg)}
+}
+.plaque.glass strong{font:500 clamp(26px,2.5vw,42px)/1.02 var(--serif);letter-spacing:-.03em}
+.plaque.glass span{font-size:clamp(11px,1vw,14px);line-height:1.35}
+.plaque.glass .story-note{
+  font-size:clamp(14px,1.12vw,18px);line-height:1.52;color:#fffaf2;
+  border-top:1px solid #fff4;letter-spacing:0;padding-top:12px;margin-top:5px
+}
+@media(max-width:799px) and (min-height:561px),(max-aspect-ratio:114/100){
+  .plaque.glass{width:min(92%,510px);right:50%;top:50%;transform:translateX(50%);padding:16px 19px;gap:5px;border-radius:20px}
+  .plaque.glass strong{font-size:25px}
+  .plaque.glass .story-note{font-size:14px;line-height:1.4;padding-top:8px;margin-top:3px}
+  #tour-guide{top:12%;bottom:auto;padding:4px 10px;font-size:9px}
+  .room-info{bottom:calc(100% + 2vh)}
+  .room-info h1{font-size:clamp(28px,7vw,38px)}
+}
+@media(max-width:799px) and (max-height:760px) and (orientation:portrait){
+  .plaque.glass{padding:10px 14px;gap:3px}
+  .plaque.glass strong{font-size:21px}
+  .plaque.glass .story-note{font-size:13px;line-height:1.32;padding-top:5px}
+  .room-info .eyebrow{display:none}
+  #tour-guide{top:11%;padding:2px 8px}
+}
+@media(max-height:560px) and (orientation:landscape){
+  .plaque.glass{width:32%;padding:10px 12px;gap:3px;right:2%;border-radius:16px}
+  .plaque.glass strong{font-size:20px}
+  .plaque.glass .story-note{font-size:12px;line-height:1.3;margin:0;padding-top:5px}
+}
+@media(prefers-reduced-motion:reduce){.plaque.glass:after{animation:none}}
+.plaque.glass{flex-direction:column}
+@media(max-width:799px) and (max-height:720px) and (orientation:portrait){
+  a.fy-dock.tour{bottom:70px;width:40px;height:40px}
+  .room-info h1{font-size:25px}
+  .plaque.glass .story-note{font-size:12px}
+  #tour-guide{top:auto;top:12%;bottom:auto;right:16px;left:auto;transform:none}
+}
+@media(orientation:landscape) and (max-height:620px){
+  a.fy-dock.tour{bottom:58px;right:12px;width:38px;height:38px}
+  #gallery footer{bottom:14px}
+  .plaque.glass{width:32%;padding:10px 12px;gap:3px;right:2%}
+}

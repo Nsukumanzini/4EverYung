@@ -266,3 +266,11 @@ header .wordmark .studio-logo,
 .at-desk.crossing #reception {
   pointer-events: none;
 }
+
+@media(prefers-reduced-motion:no-preference){
+  #wall-logo{animation:wall-light 5.6s ease-in-out infinite;transform-origin:50% 60%}
+  @keyframes wall-light{
+    0%,100%{transform:perspective(650px) rotateY(-7deg) scale(.98);filter:invert(1) drop-shadow(0 3px 2px #100910) drop-shadow(0 0 6px #ffd7ff88)}
+    50%{transform:perspective(650px) rotateY(7deg) scale(1.045);filter:invert(1) sepia(.4) drop-shadow(0 3px 2px #100910) drop-shadow(0 0 12px #ffce92cc)}
+  }
+}

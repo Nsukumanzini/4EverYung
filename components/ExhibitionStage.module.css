@@ -42,3 +42,8 @@
   .transcript strong{font:400 29px Georgia,serif}
   .transcript figcaption span{font-size:13px}
 }
+.walk[data-walked] .guide{opacity:0}
+.walk[data-walked] .guide:after{animation:none}
+.top .guide{display:inline-flex}
+.caption{padding-right:max(88px,var(--side))}
+@media(max-width:680px){.top .guide{font-size:9px;letter-spacing:.1em;padding:6px 9px;gap:6px}.top p{letter-spacing:.05em}.caption{padding-right:70px}}

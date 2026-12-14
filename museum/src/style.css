@@ -815,7 +815,7 @@ h1 {
 }
 .tools a { display: flex; align-items: center; color: inherit; height: 42px; }
 .tools { gap: clamp(12px, 1.6vw, 26px); }
-@media (max-width: 1150px) {
+@media (max-width: 1250px) {
   header { grid-template-columns: 1fr auto; }
   header nav { display: none; }
   #menu { display: flex; }
@@ -896,4 +896,28 @@ h1 {
   a.fy-dock.tour{bottom:58px;right:12px;width:38px;height:38px}
   #gallery footer{bottom:14px}
   .plaque.glass{width:32%;padding:10px 12px;gap:3px;right:2%}
+}
+
+/* Allow longer artist statements to scroll independently of the tour. */
+.plaque.glass { touch-action: pan-y }
+.plaque.glass .story-note, .description .note {
+  white-space: pre-line;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ffe0b199 transparent;
+  max-height: 39svh;
+}
+.plaque.glass .story-note b, .description .note b {
+  display: block;
+  color: #ffe0b1;
+  margin: 1em 0 .25em;
+  font-size: .86em;
+  letter-spacing: .06em;
+}
+@media(max-aspect-ratio:114/100), (max-width:799px) and (min-height:561px) {
+  .plaque.glass .story-note { max-height: 17svh }
+}
+@media(max-height:560px) and (orientation:landscape) {
+  .plaque.glass .story-note { max-height: 29svh }
 }

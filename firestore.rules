@@ -1,15 +1,40 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{kind}/{id} {
-      allow create: if kind in ['orders','customizations']
-        && request.resource.data.keys().hasOnly(['summary','contact','fileCount','createdAt'])
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.summary is string
-        && request.resource.data.summary.size() > 0 && request.resource.data.summary.size() <= 4000
-        && request.resource.data.contact is string
-        && request.resource.data.contact.size() >= 5 && request.resource.data.contact.size() <= 150
-        && request.resource.data.fileCount is int && request.resource.data.fileCount >= 0;
-    }
+ match /databases/{database}/documents {
+  function admin() {
+    return request.auth != null && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
   }
+  match /admins/{uid} {
+    allow get: if request.auth != null && request.auth.uid == uid;
+  }
+  match /artworks/{id} {
+    allow read: if true;
+    allow create, update: if admin()
+      && request.resource.data.keys().hasOnly(['title','medium','note','image','price','availability','updated'])
+      && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+      && request.resource.data.medium is string && request.resource.data.medium.size() <= 80
+      && request.resource.data.note is string && request.resource.data.note.size() <= 1500
+      && request.resource.data.image is string && request.resource.data.image.size() <= 800000
+      && (request.resource.data.image.matches('data:image/webp;base64,.*') || request.resource.data.image == '/museum/catalog/' + id + '.webp')
+      && (request.resource.data.price == null || (request.resource.data.price is number && request.resource.data.price >= 0 && request.resource.data.price <= 99999999))
+      && request.resource.data.updated is int
+      && request.resource.data.availability in ['Available','Reserved','Sold','Unavailable'];
+  }
+  match /{kind}/{id} {
+    allow create: if kind in ['orders','customizations']
+      && request.resource.data.keys().hasOnly(['summary','contact','fileCount','createdAt'])
+      && request.resource.data.createdAt == request.time
+      && request.resource.data.summary is string
+      && request.resource.data.summary.size() > 0 && request.resource.data.summary.size() <= 4000
+      && request.resource.data.contact is string
+      && request.resource.data.contact.size() >= 5 && request.resource.data.contact.size() <= 150
+      && request.resource.data.fileCount is int && request.resource.data.fileCount >= 0;
+    allow read: if kind in ['orders','customizations'] && admin();
+    allow update: if kind in ['orders','customizations'] && admin()
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','notes','updatedAt'])
+      && request.resource.data.status in ['New','In progress','Ready','Completed','Cancelled']
+      && request.resource.data.notes is string && request.resource.data.notes.size() <= 2000
+      && request.resource.data.updatedAt == request.time;
+  }
+ }
 }

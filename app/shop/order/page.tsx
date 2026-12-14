@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import {useArt} from "@/lib/useArt";
+import {money} from "@/lib/catalog";
 import Link from "next/link";
 import { works } from "@/museum/src/collection";
 import { socials } from "@/lib/portfolio";
@@ -7,6 +9,7 @@ import { readCart, saveCart } from "@/lib/dock";
 import { SubmitRequest } from "@/components/SubmitRequest";
 import styles from "@/components/ShopGallery.module.css";
 export default function Order() {
+  const {items:catalogue,ready}=useArt();
   const [ids, setIds] = useState<string[]>([]);
   useEffect(() => {
     const refresh = () => setIds(readCart());
@@ -20,7 +23,7 @@ export default function Order() {
     const next = [
       ...new Set(
         stored
-          .map((id) => works.find((w) => w.id === id || w.slug === id)?.id)
+          .map((id) => works.find((w) => w.id === id || w.slug === id)?.id ?? id)
           .filter((id): id is string => !!id),
       ),
     ];
@@ -30,10 +33,11 @@ export default function Order() {
     events.forEach((e) => window.addEventListener(e, refresh));
     return () => events.forEach((e) => window.removeEventListener(e, refresh));
   }, []);
-  const items = works.filter((w) => ids.includes(w.id));
+  const items = catalogue.filter((w) => ids.includes(w.id));
+  const orderable=items.filter(x=>x.availability==="Available");
   const summary = [
     "Hi Percy, could you confirm availability, price and delivery for these works?",
-    ...items.map((w) => w.title + " · #" + w.id),
+    ...orderable.map((w) => w.title + " · #" + w.id + " · "+money(w.price)),
   ].join("\n");
   return (
     <div className={styles.shop}>
@@ -50,10 +54,10 @@ export default function Order() {
                   width="66"
                   height="72"
                   alt=""
-                  src={"/museum/thumbs/" + w.id + ".webp"}
+                  src={w.image}
                 />
                 <span>
-                  {w.title} · #{w.id}
+                  {w.title} · #{w.id}<br/>{money(w.price)} · {w.availability}
                 </span>
                 <button
                   onClick={() => saveCart(ids.filter((id) => id !== w.id))}
@@ -62,7 +66,8 @@ export default function Order() {
                 </button>
               </div>
             ))}
-            {items.length ? (
+            {ids.length>items.length&&<p>{ready?"Some artworks are no longer listed.":"Checking the catalogue…"}</p>}
+            {orderable.length ? (
               <>
                 <SubmitRequest kind="orders" summary={summary} />
                 <a
@@ -77,7 +82,7 @@ export default function Order() {
                 </a>
               </>
             ) : (
-              <p>Select an artwork in the gallery to start a request.</p>
+              <p>Select an available artwork in the gallery to start a request.</p>
             )}
           </div>
         </section>

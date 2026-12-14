@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { enabled, submit } from "@/lib/enquiries";
 import s from "./Atelier.module.css";
 export function SubmitRequest({
@@ -14,7 +14,11 @@ export function SubmitRequest({
   const [contact, setContact] = useState(""),
     [state, setState] = useState(""),
     [sent, setSent] = useState("");
-  if (!enabled) return null;
+  const [ready,check]=useState(false)
+  useEffect(()=>{
+    if(enabled)Promise.all([import("@/lib/firebase"),import("firebase/firestore")]).then(([{db},{getDocFromServer,doc}])=>getDocFromServer(doc(db,"artworks","catalogue-check"))).then(()=>check(true)).catch(()=>check(false))
+  },[])
+  if (!ready) return null;
   const key = JSON.stringify([summary, contact, fileCount]);
   return (
     <form

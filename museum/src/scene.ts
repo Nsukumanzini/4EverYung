@@ -255,7 +255,10 @@ export function tour(
     }
   }
   stage.addEventListener('pointerdown', start)
-  plaque.addEventListener('pointerdown', start)
+  plaque.addEventListener('pointerdown', ev => {
+    const note = (ev.target as Element).closest('.story-note')
+    if (!note || note.scrollHeight <= note.clientHeight) start(ev)
+  })
   window.addEventListener('pointermove', (ev) => {
     if (drag) {
       if (drag.id !== ev.pointerId) return
@@ -329,6 +332,8 @@ export function tour(
     'wheel',
     (ev) => {
       if (get('#stage').inert || ev.ctrlKey || drag) return
+      const story = (ev.target as Element).closest(".story-note")
+      if (story && story.scrollHeight > story.clientHeight) return
       ev.preventDefault()
       const now = performance.now()
       const delta =

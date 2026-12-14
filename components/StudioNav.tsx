@@ -5,7 +5,7 @@ import {usePathname} from "next/navigation";
 import { Menu, X } from "lucide-react";
 import {useRef,useState} from "react";
 
-const links=[{href:"/",label:"Home"},{href:"/gallery/",label:"Gallery"},{href:"/contact/",label:"Contact"},{href:"/about/",label:"About"},{href:"/customization/",label:"Customization"}];
+const links=[{href:"/",label:"Home"},{href:"/gallery/",label:"Gallery"},{href:"/artworks/",label:"Catalogue"},{href:"/contact/",label:"Contact"},{href:"/about/",label:"About"},{href:"/customization/",label:"Customization"}];
 const normal=(s:string)=>s.replace(/\/$/,"")||"/";
 
 export function StudioNav(){

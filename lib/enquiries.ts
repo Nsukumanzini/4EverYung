@@ -13,16 +13,11 @@ export async function submit(
   fileCount = 0,
 ) {
   if (!enabled) throw Error("Firebase is not configured");
-  const [
-    { initializeApp, getApps },
-    { getFirestore, addDoc, collection, serverTimestamp },
-  ] = await Promise.all([
-    import("firebase/app"),
-    import("firebase/firestore/lite"),
+  const [{ db }, { addDoc, collection, serverTimestamp }] = await Promise.all([
+    import("./firebase"),
+    import("firebase/firestore"),
   ]);
-  const app =
-    getApps().find((a) => a.name === "4ever") ?? initializeApp(config, "4ever");
-  return addDoc(collection(getFirestore(app), kind), {
+  return addDoc(collection(db, kind), {
     summary,
     contact: contact.trim(),
     fileCount,

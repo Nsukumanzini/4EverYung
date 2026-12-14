@@ -1,0 +1,602 @@
+.desk {
+  --plum: #25192f;
+  --stroke: #e1ddd7;
+  --lime: #ddfa4d;
+  --gray: #746e78;
+  min-height: 100svh;
+  color: var(--plum);
+  background: #f7f6f2;
+  font:
+    15px/1.5 Arial,
+    sans-serif;
+  letter-spacing: -0.015em;
+}
+.desk :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.desk h1 {
+  font: 500 clamp(44px, 5vw, 74px)/1.05 Georgia;
+  letter-spacing: -0.06em;
+}
+.desk h2 {
+  font: 500 30px/1.14 Georgia;
+  letter-spacing: -0.045em;
+}
+.desk small,
+.desk .sideEnd a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 11px/1.5 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.desk button,
+.desk a {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+}
+.desk button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.desk :focus-visible,
+.desk .drop:focus-within {
+  outline: 3px solid #ae86ff;
+  outline-offset: 3px;
+}
+.desk .fy-brand {
+  display: block;
+  width: 116px;
+  filter: invert(1);
+}
+.desk .primary,
+.desk .outline {
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: bold;
+  justify-content: center;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.desk .primary {
+  background: var(--plum);
+  color: white;
+}
+.desk .primary svg {
+  color: var(--lime);
+}
+.desk .primary:hover {
+  background: #54356c;
+}
+.desk .outline {
+  border: 1px solid #cfc9d3;
+}
+.desk .link {
+  text-decoration: underline;
+  justify-self: end;
+  font-size: 13px;
+}
+.desk .login,
+.login.desk {
+  display: grid;
+  grid-template-columns: 48% 1fr;
+}
+.desk .hero {
+  padding: 7%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: white;
+  background:
+    linear-gradient(#21132888, transparent 38%, #190d24ef),
+    url("/museum/reception.webp") center/cover;
+}
+.desk .hero h1 {
+  font-size: clamp(70px, 7vw, 122px);
+  line-height: 0.94;
+  margin: 20px 0;
+}
+.desk .hero span {
+  color: var(--lime);
+}
+.desk .gate {
+  display: grid;
+  place-items: center;
+  padding: 42px 8%;
+}
+.desk form {
+  display: grid;
+  gap: 17px;
+  min-width: 0;
+  width: 100%;
+}
+.desk .gate form {
+  max-width: 390px;
+}
+.desk .gate h2 {
+  font-size: 48px;
+  margin-bottom: -10px;
+}
+.desk label {
+  display: grid;
+  gap: 6px;
+  font-weight: bold;
+  font-size: 13px;
+  min-width: 0;
+}
+.desk :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  font: 400 16px/1.4 Arial;
+  border: 1px solid #d9d5d9;
+  border-radius: 10px;
+  padding: 12px;
+  color: var(--plum);
+}
+.desk p,
+.desk details {
+  font-size: 14px;
+  color: #675e6c;
+}
+.desk summary {
+  cursor: pointer;
+}
+.desk details a {
+  text-decoration: underline;
+}
+.desk details p {
+  margin-top: 10px;
+}
+.shellAdmin {
+  display: grid;
+  grid-template-columns: 226px minmax(0, 1fr);
+}
+.shellAdmin aside {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(150deg, #301e40, #191022);
+  color: white;
+  padding: 32px 18px;
+}
+.shellAdmin aside .fy-brand {
+  margin: 0 16px 52px;
+}
+.shellAdmin nav,
+.desk .sideEnd {
+  display: grid;
+  gap: 7px;
+}
+.shellAdmin aside button,
+.shellAdmin aside a {
+  padding: 13px 16px;
+  gap: 12px;
+  border-radius: 11px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.shellAdmin aside :is(button, a):hover {
+  background: #fff1;
+}
+.shellAdmin aside [aria-current="page"] {
+  background: var(--lime);
+  color: var(--plum);
+}
+.shellAdmin aside b {
+  margin-left: auto;
+  font-size: 12px;
+}
+.desk .sideEnd {
+  margin-top: auto;
+  border-top: 1px solid #fff3;
+  padding-top: 18px;
+}
+.shellAdmin main {
+  padding: clamp(24px, 4vw, 72px);
+  max-width: 1560px;
+  width: 100%;
+  margin: auto;
+  min-width: 0;
+  align-self: start;
+  margin-block: 0;
+}
+.desk header,
+.desk .sectionHead,
+.desk .stats span,
+.desk .tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.desk header small {
+  color: var(--gray);
+  margin-bottom: 10px;
+}
+.desk .sectionHead {
+  margin: 34px 0 18px;
+}
+.desk .sectionHead button {
+  font-size: 14px;
+  font-weight: bold;
+}
+.desk .banner {
+  background: #ede6f6;
+  border-radius: 9px;
+  margin-top: 18px;
+  padding: 11px 16px;
+  color: #56396d;
+}
+.desk .stats,
+.desk .cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.desk .stats {
+  margin-top: 24px;
+}
+.desk .stats button,
+.desk .cards button,
+.desk .rows {
+  display: block;
+  background: #fff;
+  text-align: left;
+  border: 1px solid var(--stroke);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 3px 8px #21162b04;
+  transition: transform 0.2s;
+}
+.desk .stats button {
+  padding: 18px 20px;
+}
+.desk .stats button:nth-child(3) {
+  background: var(--plum);
+  color: white;
+  border-color: transparent;
+}
+.desk .stats button:nth-child(3) strong {
+  color: var(--lime);
+}
+.desk .stats strong {
+  display: block;
+  font: 500 42px/1 Georgia;
+  margin-top: 15px;
+}
+.desk .stats span {
+  font-size: 14px;
+}
+.desk .cards button:hover,
+.desk .stats button:hover {
+  transform: translateY(-3px);
+}
+.desk .cards img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.45;
+  object-fit: cover;
+  background: #eee;
+}
+.desk .cards button > div {
+  padding: 16px;
+}
+.desk h3 {
+  font-size: 16px;
+  margin: 9px 0 3px;
+  overflow-wrap: anywhere;
+}
+.desk .badge {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font: 600 11px/1.4 Arial;
+  background: #eeeaf1;
+  color: #55495d;
+  padding: 5px 10px;
+  border-radius: 30px;
+  white-space: nowrap;
+}
+.desk .badge:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.desk [data-tone="Available"],
+.desk [data-tone="Completed"] {
+  background: #e1f3e7;
+  color: #206248;
+}
+.desk [data-tone="Reserved"],
+.desk [data-tone="In progress"] {
+  background: #fff0d2;
+  color: #875118;
+}
+.desk [data-tone="New"] {
+  background: #eae1fb;
+  color: #60329d;
+}
+.desk .rows button {
+  display: grid;
+  grid-template-columns: 1fr 2fr 110px 22px;
+  gap: 18px;
+  width: 100%;
+  text-align: left;
+  padding: 18px 22px;
+  font-size: 14px;
+}
+.desk .rows button + button {
+  border-top: 1px solid var(--stroke);
+}
+.desk .rows button:hover {
+  background: #f6f3fa;
+}
+.desk .rows span:not(.badge),
+.desk em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk .rows em {
+  font-style: normal;
+  display: block;
+  color: var(--gray);
+  font-size: 13px;
+}
+.desk .rows .badge {
+  justify-self: start;
+}
+.desk .rows p {
+  padding: 24px;
+}
+.desk .tools {
+  margin: 24px 0;
+}
+.desk .tools label {
+  flex: 1;
+  position: relative;
+}
+.desk .tools label svg {
+  position: absolute;
+  left: 14px;
+  top: 15px;
+}
+.desk .tools input {
+  padding-left: 42px;
+}
+.desk .tools select {
+  width: auto;
+}
+.desk dialog {
+  background: #faf9f6;
+  margin: auto;
+  color: inherit;
+  width: min(500px, 94vw);
+  max-height: 92svh;
+  overflow: auto;
+  border: 0;
+  border-radius: 22px;
+  padding: 26px;
+  box-shadow: 0 22px 80px #160a2366;
+  overflow-wrap: anywhere;
+}
+.desk dialog::backdrop {
+  background: #1e122aba;
+  backdrop-filter: blur(5px);
+}
+.desk .drop {
+  position: relative;
+  background: #eee9f3;
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px dashed #a797b4;
+  place-items: center;
+  cursor: pointer;
+}
+.desk .drop img {
+  max-height: 180px;
+  width: 100%;
+  object-fit: contain;
+}
+.desk .drop span {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+.desk .drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  height: 100%;
+}
+.desk .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.desk .brief {
+  white-space: pre-wrap;
+  padding: 16px;
+  background: #ece7f1;
+  border-radius: 10px;
+  color: inherit;
+}
+.desk [role="alert"] {
+  color: #972941;
+}
+@media (max-width: 1080px) {
+  .shellAdmin {
+    display: block;
+  }
+  .shellAdmin aside {
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 4%;
+    z-index: 4;
+  }
+  .shellAdmin aside .fy-brand {
+    margin: 0;
+    width: 74px;
+  }
+  .shellAdmin nav,
+  .desk .sideEnd {
+    display: flex;
+  }
+  .desk .sideEnd {
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .shellAdmin aside button,
+  .shellAdmin aside a {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .desk .cards,
+  .desk .stats {
+    gap: 12px;
+  }
+}
+@media (max-width: 800px) {
+  .login.desk {
+    grid-template-columns: 1fr;
+    grid-template-rows: 28svh auto;
+  }
+  .desk .hero {
+    padding: 20px 6%;
+  }
+  .desk .hero h1 {
+    font-size: 40px;
+    margin: 0;
+  }
+  .desk .hero small {
+    display: none;
+  }
+  .desk .hero img {
+    width: 80px;
+  }
+  .shellAdmin aside {
+    flex-wrap: wrap;
+  }
+  .shellAdmin nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    margin-top: 9px;
+  }
+  .desk nav button {
+    font-size: 12px;
+    gap: 5px;
+    padding: 10px 7px;
+  }
+  .desk nav b {
+    display: none;
+  }
+  .desk nav svg {
+    width: 15px;
+  }
+  .desk .stats,
+  .desk .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .desk .stats button,
+  .desk .cards button > div {
+    padding: 12px;
+  }
+  .desk .stats span {
+    font-size: 13px;
+  }
+  .desk .stats strong {
+    font-size: 34px;
+    margin-top: 8px;
+  }
+  .desk h3 {
+    font-size: 14px;
+  }
+  .desk .rows button {
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    padding: 14px;
+  }
+  .desk .rows button > span:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1/-1;
+    font-size: 13px;
+  }
+  .desk .rows svg,
+  .desk .rows em {
+    display: none;
+  }
+  .desk .rows span:first-child em {
+    display: block;
+  }
+  .desk .tools {
+    flex-wrap: wrap;
+  }
+  .desk .tools label {
+    flex-basis: 100%;
+  }
+  .desk .tools select {
+    flex: 1;
+    max-width: 100%;
+    font-size: 14px;
+    padding: 10px;
+  }
+  .shellAdmin main {
+    padding: 26px 4%;
+  }
+  .shellAdmin h1 {
+    font-size: 38px;
+  }
+  .desk .primary {
+    padding: 12px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .desk header small {
+    font-size: 9px;
+  }
+  .desk h2 {
+    font-size: 25px;
+  }
+  .desk .sectionHead button {
+    font-size: 12px;
+  }
+  .desk dialog {
+    padding: 18px;
+  }
+  .desk .pair {
+    grid-template-columns: 1fr;
+  }
+  .desk .sideEnd a,
+  .desk .sideEnd button {
+    font-size: 12px;
+    padding: 7px;
+    gap: 5px;
+  }
+  .desk .hero br {
+    display: none;
+  }
+  .desk .hero br:after {
+    content: " ";
+  }
+}

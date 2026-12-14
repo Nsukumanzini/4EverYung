@@ -57,12 +57,19 @@ export function setupViewer(visit: (work: Work) => void, focus: (on: boolean) =>
   let photo = ''
   function showPhoto(w: Work, id: string) {
     photo = id
+    if (w.alternate) get('.description .note').innerHTML = id === w.id ? w.note + '<b>Inspiration</b>' + w.inspiration : w.detail ?? w.note
     details.style.setProperty('--reflection', `url(/museum/tones/${id}.webp)`)
-    reproduction.alt = id === w.id ? w.title : 'Percy Mathebula holding the group portrait'
+    reproduction.alt = id === w.id ? w.title : 'Carrying Knowledge — detail of the stride'
     reproduction.style.backgroundImage = `url(/museum/catalog/${id}.webp)`
     reproduction.src = '/museum/thumbs/' + id + '.webp'
-    if (w.alternate) get('#switch-photo').textContent = id === w.id ? 'View with artist' : 'View portrait'
+    if (w.alternate) get('#switch-photo').textContent = id === w.id ? 'View detail' : 'Full painting'
   }
+  window.addEventListener("message",event=>{
+    if(event.origin!==location.origin||event.source!==parent||!dialog.open||event.data?.catalogId!==sequence[pos]?.id)return
+    get("#sale").textContent=event.data.price+" · "+event.data.state
+    get<HTMLButtonElement>("#add-art").disabled=event.data.state!=="Available"
+    if(event.data.state!=="Available")get("#add-art").textContent=event.data.state
+  })
   function update() {
     const w = sequence[pos]
     const room = roomOf(w)
@@ -72,10 +79,11 @@ export function setupViewer(visit: (work: Work) => void, focus: (on: boolean) =>
       </div>
       <h2 id="art-title">${w.title}</h2>
       <p class="byline">${w.artist} · ${w.medium}</p>
-      ${w.alternate ? '<button class="pill" id="switch-photo">View with artist</button>' : ''}</div>
-      <div class="description"><p class="note">${w.note}</p>
+      ${w.alternate ? '<button class="pill" id="switch-photo">View detail</button>' : ''}</div>
+      <div class="description"><p class="note">${w.note}${w.inspiration ? `<b>Inspiration</b>${w.inspiration}` : ""}</p>
       <div class="meta">${w.medium} · ${w.series}<br>
-      <button class="pill" id="add-art">${readCart().includes(w.id)?'View cart':'Add to cart'}</button></div></div>`
+      <span id="sale"></span> <button class="pill" id="add-art">${readCart().includes(w.id)?'View cart':'Add to cart'}</button></div></div>`
+    parent.postMessage({artwork:w.id},location.origin)
     const add=get('#add-art')
     add.onclick=()=>{
       const ids=readCart()

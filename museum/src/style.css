@@ -921,3 +921,36 @@ h1 {
 @media(max-height:560px) and (orientation:landscape) {
   .plaque.glass .story-note { max-height: 29svh }
 }
+.plaque .open-work{color:inherit;text-align:left;cursor:zoom-in}
+.art-actions,.plaque.glass .art-actions{display:grid;width:100%;gap:6px;padding-top:7px;color:#fff}
+.art-actions strong,.plaque.glass .art-actions strong{font:700 15px/1.25 'Manrope Variable',sans-serif;color:#f1ffab;letter-spacing:0}
+.art-actions .purchase{display:flex;gap:5px;flex-wrap:wrap}
+.art-actions .purchase :is(a,button),.art-actions .purchase button span{font:650 12px/1.15 Arial;letter-spacing:0;color:inherit;text-transform:none}
+.art-actions .purchase :is(a,button){display:inline-flex;align-items:center;justify-content:center;min-height:38px;gap:4px;border-radius:22px;padding:0 10px;background:#fff2;border:1px solid #fff5;color:white;text-decoration:none;cursor:pointer}
+.art-actions .purchase button.buy{background:#ddfa4d;color:#24152f}
+.art-actions .purchase [hidden]{display:none!important}
+@media(orientation:portrait){.plaque.glass{top:50%;padding:12px 14px;gap:3px}.plaque.glass .story-note{max-height:clamp(38px,calc(32svh - 180px),140px)}}
+@media(max-height:730px),(max-width:370px){.plaque.glass .art-actions{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}.plaque.glass .art-actions strong{font-size:12px}.art-actions .purchase :is(a,button){min-height:32px;padding:0 6px;font-size:11px}.plaque.glass .story-note{max-height:12vh}}
+.plaque.glass:not([hidden]){display:flex}
+.at-desk .plaque.glass:not([hidden]){display:none}
+.plaque.glass .open-work{justify-content:flex-start;line-height:1.1;text-align:left}
+.plaque.glass .story-note{min-height:0;flex-shrink:1;width:100%;touch-action:pan-y}
+.plaque>.art-actions{flex-shrink:0}
+@media(orientation:portrait){
+ .plaque.glass{max-height:29svh}
+ .plaque.glass>.open-work strong{font-size:clamp(18px,5.6vw,25px)}
+ .plaque.glass .art-actions{gap:5px;padding-top:3px}
+ .plaque.glass .purchase{gap:5px}
+ .plaque.glass .purchase :is(button,a){flex:auto;padding:0 6px}
+}
+@media(orientation:portrait) and (max-height:740px){
+ .plaque.glass{padding:9px 12px;gap:2px;top:50%;max-height:28svh}
+ .plaque.glass>.open-work+span{display:none}
+ .plaque.glass .story-note{margin:0;padding-top:4px}
+ .plaque.glass .art-actions{display:grid;justify-content:stretch}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .plaque.glass{max-height:63svh;top:50%}
+ .plaque.glass .purchase{gap:3px}
+ .plaque.glass .purchase :is(button,a){padding:0 6px;min-height:32px;font-size:11px}
+}

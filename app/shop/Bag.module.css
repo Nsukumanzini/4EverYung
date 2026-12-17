@@ -1,0 +1,134 @@
+.page {
+  background: linear-gradient(135deg, #ece3d6, #faf7f2);
+  color: #271b31;
+  min-height: 82vh;
+  padding: 48px 0 125px;
+  overflow-wrap: anywhere;
+}
+.page h1,
+.page h2,
+.page legend {
+  font: 400 clamp(44px, 6vw, 78px)/1.08 Georgia;
+  letter-spacing: -0.045em;
+  margin: 24px 0;
+}
+.page h2,
+.page legend {
+  font-size: 30px;
+  margin: 0 0 20px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.page section,
+.grid aside {
+  background: #fffaf4;
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: 24px;
+  min-width: 0;
+}
+.grid aside {
+  background: #251b29;
+  color: #fffbf3;
+}
+.page p {
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 14px 0;
+}
+.grid b {
+  float: right;
+}
+.row,
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid #251b2925;
+  padding: 14px 0;
+}
+.row img {
+  width: 60px;
+  height: 78px;
+  object-fit: contain;
+}
+.row p {
+  margin: 5px 0;
+}
+.row button,
+.secondary {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  color: inherit;
+  margin-left: auto;
+  cursor: pointer;
+  padding: 14px 0;
+}
+.page fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 26px 0 0;
+}
+.page label {
+  font-size: 15px;
+  font-weight: 600;
+}
+.page input:not([type="radio"]),
+.page textarea {
+  display: block;
+  width: 100%;
+  margin: 7px 0 20px;
+  border: 1px solid #c7bbcf;
+  border-radius: 12px;
+  padding: 13px;
+  font-family: inherit;
+  background: white;
+  color: #251b29;
+  font-size: 16px;
+}
+.choice input {
+  accent-color: #522e68;
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.choice {
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+.cta,
+.secondary {
+  display: block;
+  text-align: center;
+  width: 100%;
+  font-size: 16px;
+  font-weight: 700;
+}
+.cta {
+  background: #dcfa32;
+  color: #241928;
+  border: 0;
+  border-radius: 32px;
+  padding: 17px 10px;
+  cursor: pointer;
+  margin-top: 22px;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 100%;
+  }
+  .page {
+    padding-top: 26px;
+  }
+  .row {
+    gap: 10px;
+  }
+  .row img {
+    width: 48px;
+  }
+}

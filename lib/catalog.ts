@@ -7,11 +7,13 @@ export const stages = [
   "Completed",
   "Cancelled",
 ] as const;
+export const pricingModes = ["Price", "Quote", "Both"] as const;
 export type Piece = {
   id: string;
   title: string;
   medium: string;
   note: string;
+  pricing: (typeof pricingModes)[number];
   price: number | null;
   availability: (typeof states)[number];
   image: string;
@@ -21,6 +23,21 @@ export type RequestRow = {
   id: string;
   kind: "orders" | "customizations";
   contact: string;
+  name?: string;
+  phone?: string;
+  email?: string;
+  delivery?: string;
+  instructions?: string;
+  service?: string;
+  idea?: string;
+  artworkId?: string;
+  attachments?: { name: string; size: number; chunks: number }[];
+  items?: { id: string; title: string; price: number | null }[];
+  intent?: string;
+  total?: number | null;
+  paid?: boolean;
+  paidAt?: number;
+  amount?: number | null;
   summary: string;
   fileCount: number;
   date: number;
@@ -32,16 +49,32 @@ export const originals: Piece[] = works.map((w) => ({
   title: w.title,
   medium: w.medium,
   note: w.note,
+  pricing: "Quote",
   price: null,
   availability: "Available",
   image: "/museum/catalog/" + w.id + ".webp",
 }));
 export function mergeArt(entries: Piece[]) {
-  const map = new Map(originals.map((x) => [x.id, x]));
-  for (const x of entries) map.set(x.id, x);
-  return Array.from(map.values()).sort(
-    (a, b) => (b.updated || 0) - (a.updated || 0),
-  );
+  return originals.map((work) => {
+    const entry = entries.find((e) => e.id === work.id);
+    if (!entry) return work;
+    const price =
+      typeof entry.price === "number" && entry.price > 0 ? entry.price : null;
+    const pricing: Piece["pricing"] =
+      !price || entry.pricing === "Quote"
+        ? "Quote"
+        : entry.pricing === "Both"
+          ? "Both"
+          : "Price";
+    return {
+      ...work,
+      pricing,
+      price: pricing === "Quote" ? null : price,
+      availability: states.includes(entry.availability)
+        ? entry.availability
+        : "Available",
+    };
+  });
 }
 export const money = (p: number | null) =>
   p === null

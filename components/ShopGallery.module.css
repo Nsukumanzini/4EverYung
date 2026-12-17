@@ -74,3 +74,11 @@
 .cartRow{display:flex;gap:12px;align-items:center;padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid #ffffff42}
 .cartRow img{object-fit:cover;border-radius:6px}
 .cartRow button{color:inherit;cursor:pointer;background:none;border:none;text-decoration:underline;margin-left:auto}
+.request>div{min-width:0}
+.request h1{font:400 clamp(40px,6vw,84px)/.98 Georgia;letter-spacing:-.055em;margin:0 0 18px}
+.request>div>h2{font:400 clamp(24px,3vw,38px)/1.15 Georgia;letter-spacing:-.03em;margin:20px 0}
+.request form h2{font:400 26px/1.15 Georgia;letter-spacing:-.03em}
+.request form button{background:#dbfa32;color:#211928;padding:14px;border:0;border-radius:28px;font-weight:700;cursor:pointer}
+.request>div>a:not(.primary){color:#dbfa32;text-decoration:underline;text-underline-offset:4px}
+.cartRow span{min-width:0;overflow-wrap:anywhere;font-size:14px}
+.cartRow img{object-fit:contain;flex-shrink:0}

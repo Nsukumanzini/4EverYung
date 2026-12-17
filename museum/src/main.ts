@@ -1,3 +1,4 @@
+import {actions,wire} from './sales'
 import {mountDock} from "../../lib/dock"
 import "../../lib/dock.css"
 import { reception } from './reception'
@@ -26,7 +27,9 @@ function changeRoom(stop: number) {
   get('#next').title = stop % 3 === 2 ? 'Enter ' + rooms[(n + 1) % rooms.length].name : 'Next artwork'
   get('#previous').title =
     stop % 3 === 0 ? 'Return to ' + rooms[(n + rooms.length - 1) % rooms.length].name : 'Previous artwork'
-  plaque.innerHTML = `<strong>${work.title}</strong><span>${work.artist} · ${work.medium}</span><span class="story-note">${work.note}${work.inspiration ? `<b>Inspiration</b>${work.inspiration}` : ""}</span>`
+  plaque.innerHTML = `<button class="open-work"><strong>${work.title}</strong></button><span>${work.artist} · ${work.medium}</span><span class="story-note">${work.note}${work.inspiration ? `<b>Inspiration</b>${work.inspiration}` : ""}</span>${actions(work.id)}`
+  wire(plaque,work.id)
+  get<HTMLButtonElement>('.open-work').onclick=()=>openWork(work)
   const info = get('.room-info')
   info.innerHTML = `<span class="eyebrow">Room ${num(n + 1)} / ${num(rooms.length)}<span class="count">Artwork ${num(stop + 1)} / ${works.length}</span></span><h1>${rooms[n].name}</h1>`
   if (!reduced.matches)
@@ -54,7 +57,7 @@ const openWork = setupViewer((work) => {
   desk?.hide()
   museum.visit(work)
 }, museum.focus)
-plaque.onclick = () => openWork(museum.work())
+plaque.onclick = e => {if(!(e.target as Element).closest('button,a'))openWork(museum.work())}
 const expand = get('#expand')
 function fullscreenUI() {
   const active = Boolean(document.fullscreenElement) || document.body.classList.contains('immersive')

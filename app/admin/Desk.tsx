@@ -6,7 +6,10 @@ import {
   GalleryVerticalEnd,
   LayoutDashboard,
   ClipboardList,
-  Plus,
+  BadgeCheck,
+  Brush,
+  Phone,
+  Download,
   Search,
   X,
   LogOut,
@@ -17,6 +20,7 @@ import {
   ImagePlus,
 } from "lucide-react";
 import {
+  pricingModes,
   mergeArt,
   originals,
   money,
@@ -31,6 +35,7 @@ import {
   doc,
   updateDoc,
   setDoc,
+  getDoc,
   serverTimestamp,
 } from "firebase/firestore";
 import {
@@ -42,8 +47,15 @@ import {
   browserSessionPersistence,
 } from "firebase/auth";
 
-const pages = ["Overview", "Artworks", "Orders"];
-const icons = [LayoutDashboard, GalleryVerticalEnd, ClipboardList];
+const pages = ["Overview", "Museum", "Orders", "Paid orders", "Customisations"];
+const routes = ["overview", "museum", "orders", "paid", "customisations"];
+const icons = [
+  LayoutDashboard,
+  GalleryVerticalEnd,
+  ClipboardList,
+  BadgeCheck,
+  Brush,
+];
 const date = (time: number) =>
   time
     ? new Date(time).toLocaleDateString("en-ZA", {
@@ -68,9 +80,9 @@ function Badge({ value }: { value: string }) {
 }
 function sample() {
   return [
-    "Botanical portraits · #6175",
+    "Carrying Knowledge · #7101",
     "A custom pair of white sneakers with blue flowers.",
-    "Wildlife studies · #6180",
+    "Braided. · #7103",
     "A mural for a reading room.",
     "Painted slip-ons · #6184",
   ].map((summary, i): RequestRow => ({
@@ -80,33 +92,34 @@ function sample() {
     date: Date.now() - i * 86400000,
     status: stages[Math.max(0, i - 1)],
     kind: i % 2 ? "customizations" : "orders",
-    fileCount: i % 2,
+    fileCount: 0,
+    name: ["Lebo", "Thuli", "Ayo", "Rose", "Neo"][i],
+    phone: "+1202555010" + i,
+    paid: i === 4,
+    amount: i === 4 ? 1200 : null,
+    intent: i === 2 ? "Quote" : "Order",
     notes: "",
   }));
 }
-async function resize(file: File) {
-  if (
-    !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
-    file.size > 20 * 1024 * 1024
-  )
-    throw Error();
-  const image = await createImageBitmap(file);
-  const canvas = document.createElement("canvas");
-  try {
-    for (const size of [1800, 1440, 1080, 800]) {
-      const ratio = Math.min(1, size / Math.max(image.width, image.height));
-      canvas.width = Math.max(1, Math.round(image.width * ratio));
-      canvas.height = Math.max(1, Math.round(image.height * ratio));
-      canvas
-        .getContext("2d")!
-        .drawImage(image, 0, 0, canvas.width, canvas.height);
-      const url = canvas.toDataURL("image/webp", 0.86);
-      if (url.startsWith("data:image/webp") && url.length <= 800000) return url;
-    }
-    throw Error();
-  } finally {
-    image.close();
+async function download(row: RequestRow, i: number) {
+  const file = row.attachments![i];
+  const { db } = await import("@/lib/firebase");
+  const buffers: ArrayBuffer[] = [];
+  for (let j = 0; j < file.chunks; j++) {
+    const snap = await getDoc(
+      doc(db, "customizations", row.id, "references", i + "-" + j),
+    );
+    const bytes = snap.data()?.content.toUint8Array();
+    if (!bytes) throw Error();
+    buffers.push(new Uint8Array(bytes).buffer);
   }
+  const blob = new Blob(buffers, { type: "application/octet-stream" });
+  if (blob.size !== file.size) throw Error();
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = file.name.replace(/[^a-zA-Z0-9._ -]/g, "_");
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 export default function Desk() {
   const [mode, setMode] = useState<"loading" | "login" | "demo" | "live">(
@@ -127,11 +140,25 @@ export default function Desk() {
   const modal = useRef<HTMLDialogElement>(null);
   const demo = mode === "demo";
   useEffect(() => {
+    const change = () => {
+      go(Math.max(0, routes.indexOf(location.hash.slice(1))));
+      setFilter("All");
+      setType("All");
+      search("");
+      select(null);
+    };
+    change();
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+
+  useEffect(() => {
     if (new URLSearchParams(location.search).has("demo")) {
       setArt(
         originals.map((p, i) => ({
           ...p,
-          price: i % 4 ? 800 + 150 * i : null,
+          pricing: pricingModes[i % 3],
+          price: i % 3 === 1 ? null : 800 + 150 * i,
           availability: states[[0, 0, 1, 0, 2, 0][i % 6]],
         })),
       );
@@ -228,6 +255,41 @@ export default function Desk() {
                   kind,
                   id: d.id,
                   contact: v.contact,
+                  name: v.name,
+                  phone:
+                    v.phone ??
+                    (/^[+0-9 ()-]+$/.test(v.contact) ? v.contact : ""),
+                  email: v.email ?? (v.contact.includes("@") ? v.contact : ""),
+                  delivery: v.delivery,
+                  instructions: v.instructions,
+                  service: v.service,
+                  idea: v.idea,
+                  artworkId: v.artworkId,
+                  intent: v.intent,
+                  total: v.total,
+                  amount: v.amount,
+                  paid: v.paid === true,
+                  paidAt: v.paidAt?.toMillis(),
+                  items: Array.isArray(v.items)
+                    ? v.items.filter(
+                        (x: any) =>
+                          typeof x?.id === "string" &&
+                          typeof x.title === "string" &&
+                          (x.price === null || typeof x.price === "number"),
+                      )
+                    : [],
+                  attachments:
+                    Array.isArray(v.attachments) &&
+                    v.attachments.every(
+                      (x: any) =>
+                        typeof x?.name === "string" &&
+                        Number.isInteger(x.chunks) &&
+                        x.chunks > 0 &&
+                        x.chunks <= 9 &&
+                        Number.isInteger(x.size),
+                    )
+                      ? v.attachments
+                      : [],
                   summary: v.summary,
                   date: v.createdAt?.toMillis() || 0,
                   fileCount: v.fileCount || 0,
@@ -293,23 +355,13 @@ export default function Desk() {
     select(item);
   }
   function navigate(i: number, state = "All") {
+    history.pushState(null, "", "#" + routes[i]);
     go(i);
     setFilter(state);
     search("");
     setType("All");
     msg("");
     window.scrollTo(0, 0);
-  }
-  function add() {
-    show({
-      id: "",
-      title: "",
-      medium: "",
-      note: "",
-      image: "",
-      availability: "Available",
-      price: null,
-    });
   }
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -318,27 +370,33 @@ export default function Desk() {
     fail("");
     try {
       if ("title" in edit) {
-        if (!edit.title.trim() || !edit.medium.trim() || !edit.image) {
-          fail("Add a photo, title and medium.");
-          return;
-        }
         const item = {
           ...edit,
-          id: edit.id || crypto.randomUUID(),
-          title: edit.title.trim(),
-          medium: edit.medium.trim(),
-          updated: Date.now(),
+          price: edit.pricing === "Quote" ? null : edit.price,
         };
+        if (item.pricing !== "Quote" && !item.price) {
+          fail("Enter a price in rand.");
+          return;
+        }
         if (demo)
           setArt((old) => [item, ...old.filter((x) => x.id !== item.id)]);
         else {
-          const { id, ...data } = item;
           await setDoc(
-            doc((await import("@/lib/firebase")).db, "artworks", id),
-            data,
+            doc((await import("@/lib/firebase")).db, "artworks", item.id),
+            {
+              pricing: item.pricing,
+              price: item.price,
+              availability: item.availability,
+              updated: serverTimestamp(),
+            },
+            { merge: true },
           );
         }
-        msg(demo ? "Artwork saved for this preview." : "Artwork published.");
+        msg(
+          demo
+            ? "Artwork saved for this preview."
+            : "Price and availability saved.",
+        );
       } else {
         if (demo)
           setRequests((old) => old.map((x) => (x.id === edit.id ? edit : x)));
@@ -348,6 +406,11 @@ export default function Desk() {
             {
               status: edit.status,
               notes: edit.notes,
+              amount: edit.amount ?? null,
+              paid: !!edit.paid,
+              ...(edit.paid && edit.paidAt
+                ? {}
+                : { paidAt: edit.paid ? serverTimestamp() : null }),
               updatedAt: serverTimestamp(),
             },
           );
@@ -432,7 +495,14 @@ export default function Desk() {
       </div>
     );
   const available = art.filter((x) => x.availability === "Available").length;
-  const fresh = requests.filter((x) => x.status === "New").length;
+  const fresh = requests.filter(
+    (x) => x.kind === "orders" && !x.paid && x.status === "New",
+  ).length;
+  const commissions = requests.filter(
+    (x) => x.kind === "customizations",
+  ).length;
+  const settled = requests.filter((x) => x.kind === "orders" && x.paid);
+
   const found = (s: string) => s.toLowerCase().includes(q.toLowerCase().trim());
   const pieces = art.filter(
     (x) =>
@@ -442,8 +512,22 @@ export default function Desk() {
   const rows = requests.filter(
     (x) =>
       (filter === "All" || x.status === filter) &&
-      (type === "All" || type === x.kind) &&
-      found(x.summary + " " + x.id + " " + x.contact),
+      (page === 0 ||
+        (page === 4
+          ? x.kind === "customizations"
+          : x.kind === "orders" && !!x.paid === (page === 3))) &&
+      (type === "All" || type === (x.intent ?? "Order")) &&
+      found(
+        (x.name ?? "") +
+          " " +
+          (x.email ?? "") +
+          " " +
+          x.summary +
+          " " +
+          x.id +
+          " " +
+          x.contact,
+      ),
   );
   return (
     <div className="desk shellAdmin">
@@ -488,10 +572,7 @@ export default function Desk() {
             </small>
             <h1>{page ? pages[page] : "Overview"}</h1>
           </div>
-          <button className="primary" onClick={add}>
-            <Plus size={19} />
-            Add artwork
-          </button>
+          <span className="liveMark">{demo ? "Demo" : "Percy Mathebula"}</span>
         </header>
         {demo && (
           <p className="banner">
@@ -511,20 +592,17 @@ export default function Desk() {
               <>
                 <section className="stats">
                   {[
-                    ["Artworks", art.length],
                     ["Available", available],
-                    ["New requests", fresh],
-                    [
-                      "In progress",
-                      requests.filter((x) => x.status === "In progress").length,
-                    ],
+                    ["New orders", fresh],
+                    ["Paid orders", settled.length],
+                    ["Customisations", commissions],
                   ].map(([name, n], i) => (
                     <button
                       key={name}
                       onClick={() =>
                         navigate(
-                          i < 2 ? 1 : 2,
-                          ["All", "Available", "New", "In progress"][i],
+                          i + 1,
+                          i === 0 ? "Available" : i === 1 ? "New" : "All",
                         )
                       }
                     >
@@ -575,13 +653,13 @@ export default function Desk() {
                     onChange={(e) => setType(e.target.value)}
                   >
                     <option value="All">All types</option>
-                    <option value="orders">Orders</option>
-                    <option value="customizations">Customization</option>
+                    <option value="Order">Orders</option>
+                    <option value="Quote">Quotes</option>
                   </select>
                 )}
               </div>
             )}
-            {page !== 2 && (
+            {page < 2 && (
               <section className="cards">
                 {(page ? pieces : pieces.slice(0, 4)).map((x) => (
                   <button key={x.id} onClick={() => show(x)}>
@@ -589,7 +667,10 @@ export default function Desk() {
                     <div>
                       <Badge value={x.availability} />
                       <h3>{x.title}</h3>
-                      <p>{money(x.price)}</p>
+                      <p>
+                        {money(x.price)}
+                        {x.pricing === "Both" ? " · Quotes welcome" : ""}
+                      </p>
                     </div>
                   </button>
                 ))}
@@ -599,7 +680,15 @@ export default function Desk() {
             {page !== 1 && (
               <>
                 <div className="sectionHead">
-                  <h2>{page ? "Requests" : "Recent requests"}</h2>
+                  <h2>
+                    {page === 4
+                      ? "Client briefs"
+                      : page === 3
+                        ? "Confirmed payments"
+                        : page
+                          ? "Awaiting payment"
+                          : "Recent activity"}
+                  </h2>
                   {!page && (
                     <button onClick={() => navigate(2)}>
                       All orders <ArrowRight size={16} />
@@ -611,13 +700,17 @@ export default function Desk() {
                     <button key={x.kind + x.id} onClick={() => show(x)}>
                       <span>
                         {x.kind === "orders"
-                          ? "Artwork order"
-                          : "Customization"}
+                          ? x.paid
+                            ? "Paid · " + money(x.amount ?? null)
+                            : (x.intent ?? "Order")
+                          : "Customisation"}
                         <em>{date(x.date)}</em>
                       </span>
                       <span>
-                        {x.contact}
-                        <em>{x.summary}</em>
+                        {x.name || x.contact}
+                        <em>
+                          {x.phone} · {x.summary}
+                        </em>
                       </span>
                       <Badge value={x.status} />
                       <ChevronRight size={17} />
@@ -643,9 +736,7 @@ export default function Desk() {
             <header>
               <h2 id="edit-title">
                 {"title" in edit
-                  ? edit.id
-                    ? "Edit artwork"
-                    : "Add artwork"
+                  ? "Museum listing"
                   : edit.kind === "orders"
                     ? "Artwork order"
                     : "Customization"}
@@ -661,71 +752,47 @@ export default function Desk() {
             </header>
             {"title" in edit ? (
               <>
-                <label className="drop">
-                  {edit.image ? (
-                    <img src={edit.image} alt="Artwork preview" />
-                  ) : (
-                    <ImagePlus size={34} />
-                  )}
-                  <span>
-                    <Upload size={16} />
-                    {edit.image ? "Replace image" : "Choose image"}
-                  </span>
-                  <input
-                    type="file"
-                    aria-label="Artwork image"
-                    disabled={busy}
-                    accept="image/webp,image/png,image/jpeg"
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      setBusy(true);
-                      fail("");
-                      try {
-                        const image = await resize(file);
-                        select((old) =>
-                          old && "title" in old ? { ...old, image } : old,
-                        );
-                      } catch {
-                        fail("Choose a JPEG, PNG or WebP up to 20 MB.");
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                  />
+                <div className="artFocus">
+                  <img src={edit.image} alt="" />
+                  <div>
+                    <small>
+                      #{edit.id} · {edit.medium}
+                    </small>
+                    <h2>{edit.title}</h2>
+                  </div>
+                </div>
+                <label>
+                  Show on gallery cards
+                  <select
+                    value={edit.pricing}
+                    onChange={(e) =>
+                      select({
+                        ...edit,
+                        pricing: e.target.value as Piece["pricing"],
+                      })
+                    }
+                  >
+                    {pricingModes.map((m) => (
+                      <option key={m}>{m}</option>
+                    ))}
+                  </select>
                 </label>
                 <p>
-                  JPEG, PNG or WebP up to 20 MB. A web-sized copy is published
-                  in the catalogue.
+                  {edit.pricing === "Both"
+                    ? "Show the price and accept individual quotes."
+                    : edit.pricing === "Quote"
+                      ? "Visitors can request a quote without a listed price."
+                      : "Visitors see the price in rand."}
                 </p>
-                <label>
-                  Title
-                  <input
-                    required
-                    maxLength={120}
-                    value={edit.title}
-                    onChange={(e) => select({ ...edit, title: e.target.value })}
-                  />
-                </label>
-                <label>
-                  Medium
-                  <input
-                    required
-                    placeholder="e.g. Acrylic on canvas"
-                    maxLength={80}
-                    value={edit.medium}
-                    onChange={(e) =>
-                      select({ ...edit, medium: e.target.value })
-                    }
-                  />
-                </label>
                 <div className="pair">
                   <label>
                     Price (ZAR)
                     <input
                       type="number"
                       step=".01"
-                      min="0"
+                      min="0.01"
+                      disabled={edit.pricing === "Quote"}
+                      required={edit.pricing !== "Quote"}
                       max="99999999"
                       placeholder="On request"
                       value={edit.price ?? ""}
@@ -757,28 +824,141 @@ export default function Desk() {
                     </select>
                   </label>
                 </div>
-                <label>
-                  Description
-                  <textarea
-                    maxLength={1500}
-                    rows={3}
-                    value={edit.note}
-                    onChange={(e) => select({ ...edit, note: e.target.value })}
-                  />
-                </label>
               </>
             ) : (
               <>
                 <p>
                   {date(edit.date)} · #{edit.id}
                 </p>
-                <strong>{edit.contact}</strong>
+                <h2>{edit.name || edit.contact}</h2>
+                <div className="clientLinks">
+                  {edit.phone && (
+                    <a href={"tel:" + edit.phone.replace(/[^0-9+]/g, "")}>
+                      <Phone size={15} />
+                      Call {edit.phone}
+                    </a>
+                  )}
+                  {edit.email && (
+                    <a
+                      href={
+                        "mailto:" +
+                        encodeURIComponent(edit.email).replace("%40", "@")
+                      }
+                    >
+                      {edit.email}
+                    </a>
+                  )}
+                </div>
                 <p className="brief">{edit.summary}</p>
-                <p>
-                  {edit.fileCount} reference files selected · Shared separately
-                </p>
+                {edit.service && (
+                  <p>
+                    <b>{edit.service}</b> · {edit.idea}
+                  </p>
+                )}
+                {edit.delivery && (
+                  <p>
+                    <b>{edit.delivery}</b> {edit.instructions}
+                  </p>
+                )}
+                {edit.artworkId && (
+                  <div className="artFocus">
+                    <img
+                      alt=""
+                      src={"/museum/catalog/" + edit.artworkId + ".webp"}
+                    />
+                    <strong>
+                      {originals.find((x) => x.id === edit.artworkId)?.title}
+                    </strong>
+                  </div>
+                )}
+                {edit.items?.map((x, i) => (
+                  <div key={i} className="artFocus">
+                    {originals.some((a) => a.id === x.id) && (
+                      <img alt="" src={"/museum/catalog/" + x.id + ".webp"} />
+                    )}
+                    <span>
+                      {x.title} · #{x.id}
+                      <br />
+                      {money(x.price)}
+                    </span>
+                  </div>
+                ))}
+                {edit.attachments?.map((x, i) => (
+                  <button
+                    className="fileLink"
+                    type="button"
+                    key={i}
+                    onClick={async () => {
+                      try {
+                        await download(edit, i);
+                      } catch {
+                        fail(
+                          "Could not download the complete reference. Try again.",
+                        );
+                      }
+                    }}
+                  >
+                    <Download size={16} />
+                    {x.name} · {Math.ceil(x.size / 1024)} KB
+                  </button>
+                ))}
+                {!!edit.fileCount && !edit.attachments?.length && (
+                  <p>{edit.fileCount} references shared separately</p>
+                )}
+                {edit.kind === "orders" && (
+                  <p>
+                    {edit.intent || "Order"} · Submitted subtotal{" "}
+                    {money(edit.total ?? null)}. Verify the agreed amount
+                    against your payment records.
+                  </p>
+                )}
                 <label>
-                  Order status
+                  Agreed amount (ZAR)
+                  <input
+                    type="number"
+                    required={edit.paid}
+                    min=".01"
+                    step=".01"
+                    max="1500000000"
+                    value={edit.amount ?? ""}
+                    onChange={(e) =>
+                      select({
+                        ...edit,
+                        amount: e.target.value ? Number(e.target.value) : null,
+                      })
+                    }
+                  />
+                </label>
+                {process.env.NEXT_PUBLIC_YOCO_ENABLED === "true" &&
+                  !demo &&
+                  edit.kind === "orders" &&
+                  !edit.paid &&
+                  !!edit.amount && (
+                    <Invoice
+                      key={edit.id + ":" + edit.amount}
+                      id={edit.id}
+                      amount={edit.amount}
+                    />
+                  )}
+                {edit.kind === "orders" && (
+                  <label>
+                    Payment
+                    <select
+                      value={edit.paid ? "Paid" : "Pending"}
+                      onChange={(e) =>
+                        select({ ...edit, paid: e.target.value === "Paid" })
+                      }
+                    >
+                      <option value="Pending">Awaiting payment</option>
+                      <option value="Paid">
+                        Paid · payment verified manually
+                      </option>
+                    </select>
+                    {edit.paidAt && <small>Recorded {date(edit.paidAt)}</small>}
+                  </label>
+                )}
+                <label>
+                  {edit.kind === "orders" ? "Order status" : "Request status"}
                   <select
                     value={edit.status}
                     onChange={(e) =>
@@ -812,12 +992,59 @@ export default function Desk() {
                 : demo
                   ? "Save preview"
                   : "title" in edit
-                    ? "Publish artwork"
+                    ? "Save listing"
                     : "Save changes"}
             </button>
           </form>
         </dialog>
       )}
+    </div>
+  );
+}
+
+function Invoice({ id, amount }: { id: string; amount: number }) {
+  const [link, set] = useState(""),
+    [message, say] = useState("");
+  async function generate() {
+    say("Preparing link…");
+    try {
+      const [{ auth }, { getFunctions, httpsCallable }] = await Promise.all([
+        import("@/lib/firebase"),
+        import("firebase/functions"),
+      ]);
+      const call = httpsCallable<
+        { id: string; amount: number },
+        { link: string }
+      >(getFunctions(auth.app), "invoice");
+      set((await call({ id, amount })).data.link);
+      say("");
+    } catch {
+      say(
+        "Could not create a link. Save the agreed total and check the Yoco connection.",
+      );
+    }
+  }
+  return (
+    <div>
+      <p>
+        Confirm availability and include delivery before creating a link. This
+        locks the agreed total and payment status.
+      </p>
+      {link ? (
+        <label>
+          Share this payment link
+          <input readOnly value={link} onFocus={(e) => e.target.select()} />
+        </label>
+      ) : (
+        <button
+          type="button"
+          disabled={message === "Preparing link…"}
+          onClick={generate}
+        >
+          Create Yoco link · {money(amount)}
+        </button>
+      )}
+      <p role="status">{message}</p>
     </div>
   );
 }

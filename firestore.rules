@@ -4,37 +4,64 @@ service cloud.firestore {
   function admin() {
     return request.auth != null && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true;
   }
+  function museum(id) {
+    return id in ['7101','7102','7103','7104','7105','7106','7107','7108','7109','7110','6178','6181','6182','6183','6184'];
+  }
   match /admins/{uid} {
     allow get: if request.auth != null && request.auth.uid == uid;
   }
+  // Only the owner can change the museum manifest. Percy manages sales fields.
   match /artworks/{id} {
+    function sales() {
+      let d = request.resource.data;
+      return admin() && museum(id)
+        && d.pricing in ['Price','Quote','Both'] && ((d.pricing=='Quote' && d.price == null) || (d.pricing!='Quote' && d.price is number && d.price > 0 && d.price <= 99999999))
+        && d.updated == request.time
+        && d.availability in ['Available','Reserved','Sold','Unavailable'];
+    }
     allow read: if true;
-    allow create, update: if admin()
-      && request.resource.data.keys().hasOnly(['title','medium','note','image','price','availability','updated'])
-      && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
-      && request.resource.data.medium is string && request.resource.data.medium.size() <= 80
-      && request.resource.data.note is string && request.resource.data.note.size() <= 1500
-      && request.resource.data.image is string && request.resource.data.image.size() <= 800000
-      && (request.resource.data.image.matches('data:image/webp;base64,.*') || request.resource.data.image == '/museum/catalog/' + id + '.webp')
-      && (request.resource.data.price == null || (request.resource.data.price is number && request.resource.data.price >= 0 && request.resource.data.price <= 99999999))
-      && request.resource.data.updated is int
-      && request.resource.data.availability in ['Available','Reserved','Sold','Unavailable'];
+    allow create: if sales() && request.resource.data.keys().hasOnly(['price','availability','updated','pricing']);
+    allow update: if sales() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['price','availability','updated','pricing']);
+  }
+  function text(v,n) {return v is string && v.size() <= n;}
+  function customer(d) {
+    return d.createdAt == request.time && text(d.name,80) && d.name.size()>0
+      && text(d.summary,4000) && d.summary.size()>0 && text(d.email,150)
+      && d.phone is string && d.phone.matches('[+]?[0-9]{7,15}') && d.contact == d.phone
+      && d.delivery in ['Delivery','Collection','To arrange'] && text(d.instructions,400)
+      && d.fileCount is int && d.fileCount >= 0 && d.fileCount <= 20
+      && d.attachments is list && d.attachments.size() == d.fileCount;
+  }
+  match /orders/{id} {
+    allow create: if customer(request.resource.data) && request.resource.data.keys().hasOnly(['createdAt','name','phone','email','contact','delivery','instructions','summary','fileCount','attachments','items','total','intent'])
+      && request.resource.data.intent in ['Quote','Order'] && request.resource.data.fileCount == 0 && request.resource.data.items is list
+      && request.resource.data.items.size()>0 && request.resource.data.items.size()<=15
+      && (request.resource.data.total==null || (request.resource.data.total is number && request.resource.data.total>=0 && request.resource.data.total<=1500000000));
+  }
+  match /customizations/{id} {
+    allow create: if customer(request.resource.data) && request.resource.data.keys().hasOnly(['createdAt','name','phone','email','contact','delivery','instructions','summary','fileCount','attachments','service','idea','artworkId'])
+      && text(request.resource.data['service'],100) && text(request.resource.data.idea,700)
+      && (request.resource.data.artworkId=='' || museum(request.resource.data.artworkId));
+    match /references/{chunk} {
+      allow read: if admin();
+      allow create: if chunk.matches('([0-9]|1[0-9])-[0-8]')
+        && request.resource.data.keys().hasOnly(['content'])
+        && request.resource.data.content is bytes && request.resource.data.content.size()<=600000
+        && getAfter(/databases/$(database)/documents/customizations/$(id)).data.createdAt == request.time;
+    }
   }
   match /{kind}/{id} {
-    allow create: if kind in ['orders','customizations']
-      && request.resource.data.keys().hasOnly(['summary','contact','fileCount','createdAt'])
-      && request.resource.data.createdAt == request.time
-      && request.resource.data.summary is string
-      && request.resource.data.summary.size() > 0 && request.resource.data.summary.size() <= 4000
-      && request.resource.data.contact is string
-      && request.resource.data.contact.size() >= 5 && request.resource.data.contact.size() <= 150
-      && request.resource.data.fileCount is int && request.resource.data.fileCount >= 0;
     allow read: if kind in ['orders','customizations'] && admin();
     allow update: if kind in ['orders','customizations'] && admin()
-      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','notes','updatedAt'])
+      && (!("invoice" in resource.data) || (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["amount","paid","paidAt"]) && request.resource.data.status!="Cancelled"))
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','notes','updatedAt','paid','paidAt','amount'])
       && request.resource.data.status in ['New','In progress','Ready','Completed','Cancelled']
-      && request.resource.data.notes is string && request.resource.data.notes.size() <= 2000
-      && request.resource.data.updatedAt == request.time;
+      && text(request.resource.data.notes,2000) && request.resource.data.updatedAt == request.time
+      && request.resource.data.paid is bool
+      && (request.resource.data.amount==null || (request.resource.data.amount is number && request.resource.data.amount>0 && request.resource.data.amount<=1500000000))
+      && ((!request.resource.data.paid && request.resource.data.paidAt==null) ||
+        (kind=='orders' && request.resource.data.paid && request.resource.data.amount!=null &&
+        (request.resource.data.paidAt==request.time || (resource.data.paid==true && resource.data.paidAt==request.resource.data.paidAt))));
   }
  }
 }

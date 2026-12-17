@@ -1,4 +1,4 @@
-import { readCart, saveCart } from '../../lib/dock'
+import {actions,wire} from './sales'
 import { type Work, rooms, roomOf, works, num, wrap } from './collection'
 import { icon, previous, get, clamp, reduced } from './ui'
 import { favorite } from './panels'
@@ -64,12 +64,6 @@ export function setupViewer(visit: (work: Work) => void, focus: (on: boolean) =>
     reproduction.src = '/museum/thumbs/' + id + '.webp'
     if (w.alternate) get('#switch-photo').textContent = id === w.id ? 'View detail' : 'Full painting'
   }
-  window.addEventListener("message",event=>{
-    if(event.origin!==location.origin||event.source!==parent||!dialog.open||event.data?.catalogId!==sequence[pos]?.id)return
-    get("#sale").textContent=event.data.price+" · "+event.data.state
-    get<HTMLButtonElement>("#add-art").disabled=event.data.state!=="Available"
-    if(event.data.state!=="Available")get("#add-art").textContent=event.data.state
-  })
   function update() {
     const w = sequence[pos]
     const room = roomOf(w)
@@ -82,26 +76,8 @@ export function setupViewer(visit: (work: Work) => void, focus: (on: boolean) =>
       ${w.alternate ? '<button class="pill" id="switch-photo">View detail</button>' : ''}</div>
       <div class="description"><p class="note">${w.note}${w.inspiration ? `<b>Inspiration</b>${w.inspiration}` : ""}</p>
       <div class="meta">${w.medium} · ${w.series}<br>
-      <span id="sale"></span> <button class="pill" id="add-art">${readCart().includes(w.id)?'View cart':'Add to cart'}</button></div></div>`
-    parent.postMessage({artwork:w.id},location.origin)
-    const add=get('#add-art')
-    add.onclick=()=>{
-      const ids=readCart()
-      if(ids.includes(w.id)){window.open('/shop/order/#order','_top');return}
-      saveCart([...ids,w.id])
-      add.textContent='View cart'
-      const dock=get('.fy-dock')
-      if(reduced.matches||!dock)return
-      const a=reproduction.getBoundingClientRect(),b=dock.getBoundingClientRect()
-      const tile=new Image()
-      tile.src=reproduction.src
-      tile.alt=''
-      tile.style.cssText='position:fixed;z-index:99999;width:86px;height:86px;border:4px solid ivory;object-fit:cover;pointer-events:none;top:0;left:0'
-      dialog.append(tile)
-      const x=a.x+a.width/2-43,y=a.y+a.height/2-43,u=b.x+b.width/2-43,v=b.y+b.height/2-43
-      const flight=tile.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${(x+u)/2}px,${Math.min(y,v)-45}px) rotate(10deg) scale(.8)`},{transform:`translate(${u}px,${v}px) scale(.12)`}],{duration:680,easing:'ease-in-out'})
-      flight.onfinish=()=>{tile.remove();dock.animate([{scale:'1.25'},{scale:'1'}],{duration:270})}
-    }
+      ${actions(w.id)}</div></div>`
+    wire(label,w.id)
     get('#location').onclick = () => {
       dialog.close()
       get<HTMLDialogElement>('#panel').close()

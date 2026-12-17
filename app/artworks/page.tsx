@@ -61,6 +61,10 @@ export default function Artworks() {
                     Add to cart
                   </button>
                 ))}
+              {x.availability === "Available" && x.pricing !== "Price" && (
+                <a href={"/shop/order/?quote=" + x.id}>Quote</a>
+              )}
+              <a href={"/customization/?similar=" + x.id}>Customise similar</a>
             </footer>
           </article>
         ))}

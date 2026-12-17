@@ -53,11 +53,15 @@ export function reception(step: (power: number) => void, arrival: (remaining: nu
     y += (ty - y) * smooth
     const w = hall.clientWidth,
       h = hall.clientHeight
-    const scale = Math.max(w / 1672, h / 941) * 1.028
-    const approach = leaving ? 0.084 + 0.784 * ease(p / 0.79) : 0.084 * p
+    // Frame the reception above the welcome controls, widening the view on tall phones.
+    const crossing = leaving ? ease(p / 0.79) : 0
+    const wide = Math.max(w / 1640, h / 1540)
+    const scale = wide + (Math.max(w / 1672, h / 941) * 1.028 - wide) * crossing
+    const approach = leaving ? 0.016 + 0.852 * crossing : 0.016 * p
+    const lift = Math.max(0, h / wide - 941) * 0.27 * (1 - crossing)
     const look = leaving ? 476 * ease(p / 0.68) : 0
     const dx = look + x * 10 + motion * Math.sin(pace * Math.PI) * 3
-    const dy = y * 6 + motion * Math.sin(pace * Math.PI * 2) * 2 - (leaving ? 65 * ease(p / 0.7) : 0)
+    const dy = lift + y * 6 + motion * Math.sin(pace * Math.PI * 2) * 2 - (leaving ? 65 * ease(p / 0.7) : 0)
     // The right arch is a window onto the running gallery. Project its
     // inner edge with the same camera as the desk and move past the jambs.
     if (leaving && !still) {

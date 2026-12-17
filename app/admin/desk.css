@@ -600,3 +600,154 @@
     content: " ";
   }
 }
+.desk .artFocus {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  background: #f6f3f0;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.desk .artFocus img {
+  width: 65px;
+  height: 78px;
+  object-fit: contain;
+}
+.desk .artFocus h2 {
+  font-size: 25px;
+  margin-top: 6px;
+}
+.desk .clientLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.desk .clientLinks a,
+.desk .fileLink {
+  border-radius: 16px;
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  background: #eee7f4;
+  max-width: 100%;
+  text-align: left;
+}
+.desk .clientLinks a[href^="tel"] {
+  background: #ddfa4d;
+  font-weight: bold;
+}
+.desk .liveMark {
+  font-size: 13px;
+  color: var(--gray);
+}
+.desk .brief {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.desk dialog {
+  max-height: 90svh;
+  overscroll-behavior: contain;
+}
+.desk dialog form {
+  min-width: 0;
+}
+.desk dialog :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+  font-size: 16px;
+}
+.desk dialog p {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.desk .rows button {
+  min-height: 72px;
+}
+.desk main,
+.desk .rows,
+.desk .tools {
+  min-width: 0;
+}
+@media (max-width: 1080px) {
+  .shellAdmin aside {
+    flex-wrap: wrap;
+  }
+  .shellAdmin nav {
+    order: 3;
+    display: flex;
+    gap: 4px;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .desk nav button {
+    flex: 1;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .desk nav b {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .desk .liveMark {
+    display: none;
+  }
+  .desk nav button {
+    padding: 8px 1px;
+    font-size: 10px;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .desk nav svg {
+    width: 18px;
+    height: 18px;
+  }
+  .desk .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .desk .tools label {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+  .desk .tools select {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    font-size: 14px;
+  }
+  .desk .rows button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 14px;
+  }
+  .desk .rows button > span:nth-child(2) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    display: block;
+  }
+  .desk .rows button > .badge {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .desk .rows button > svg {
+    display: none;
+  }
+  .desk .artFocus h2 {
+    font-size: 21px;
+  }
+  .desk dialog {
+    width: 95%;
+    padding: 0;
+  }
+  .desk dialog form {
+    padding: 20px;
+    gap: 15px;
+  }
+  .desk dialog form > * {
+    min-width: 0;
+  }
+}

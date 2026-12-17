@@ -1,3 +1,4 @@
+import previews from './room-previews.json'
 import { installation } from './installation'
 import { Matrix4 } from 'three'
 import { rooms, wrap } from './collection'
@@ -245,11 +246,12 @@ export function renderer(container: HTMLElement, wake: () => void) {
   if (!gpu) fallback()
   else canvas.addEventListener('webglcontextlost', fallback, { once: true })
 
-  function load(path: string) {
+  function load(path: string, source = path, attempt = 0) {
     if (ready.has(path) || waiting.has(path)) return
     const img = new Image()
     waiting.set(path, img)
     img.decoding = 'async'
+    img.fetchPriority = path === printPath ? 'low' : 'auto'
     img.onload = () => {
       if (waiting.get(path) !== img) return
       waiting.delete(path)
@@ -257,9 +259,16 @@ export function renderer(container: HTMLElement, wake: () => void) {
       wake()
     }
     img.onerror = () => {
-      if (waiting.get(path) === img) waiting.delete(path)
+      if (waiting.get(path) !== img) return
+      waiting.delete(path)
+      if (source !== path) load(path)
+      else if (!attempt && full.has(path)) {
+        window.setTimeout(() => {
+          if (full.has(path)) load(path, path, 1)
+        }, 700)
+      }
     }
-    img.src = path
+    img.src = source
   }
   const path = (i: number, side: number, small = false) => {
     const dir = side
@@ -277,6 +286,7 @@ export function renderer(container: HTMLElement, wake: () => void) {
   }
   const full = new Set<string>()
   let last = ''
+  let printTimer = 0
   // Two detailed maps are sufficient, even inside a doorway. Prepare the
   // adjoining room as soon as the last painting is approached.
   let focusRoom = 0, focusSlot = 0, printPath = ''
@@ -284,18 +294,17 @@ export function renderer(container: HTMLElement, wake: () => void) {
     const i = wrap(Math.floor(stop / 3)),
       n = wrap(i + 1)
     const s = wrap(stop, 3)
-    load(path(i,0,true))
-    load(path(i,1,true))
-    if(s>1.18)load(path(n,0,true))
+
     focusRoom = wrap(Math.floor(Math.round(stop) / 3))
     focusSlot = wrap(Math.round(stop), 3)
     const work = rooms[focusRoom].works[focusSlot ? 3 - focusSlot : 0]
-    printPath = '/museum/' + (smallDevice ? 'zoom' : 'art') + '/' + work.id + '.webp'
+    printPath = '/museum/' + (smallDevice ? 'display' : 'art') + '/' + work.id + '.webp'
     const key = printPath + i + ':' + (s >= 1.69 ? 'exit' : 'room')
     if (key === last) return
     last = key
     const wanted = s >= 1.69 ? [path(i, 1), path(n, 0)] : [path(i, 0), path(i, 1)]
-    wanted.push(printPath)
+    if (gpu) wanted.push(printPath)
+    window.clearTimeout(printTimer)
     for (const url of full) {
       if (wanted.includes(url)) continue
       const item = ready.get(url)
@@ -313,13 +322,16 @@ export function renderer(container: HTMLElement, wake: () => void) {
     }
     for (const url of wanted) {
       full.add(url)
-      load(url)
+      // Skip large painting downloads while the visitor is moving through several stops.
+      if (url === printPath) printTimer = window.setTimeout(() => load(url), 180)
+      else load(url)
     }
   }
   function texture(i: number, side: number) {
     return ready.get(path(i, side)) ?? ready.get(path(i, side, true))
   }
-  load(path(0, 0, true))
+  // These ten small maps are part of the app, independent of mobile image requests.
+  for (const [key, source] of Object.entries(previews)) load('/museum/' + key, source)
   prepare(0)
   const projected = new Matrix4(),
     localCamera = new Matrix4()
@@ -425,6 +437,10 @@ export function renderer(container: HTMLElement, wake: () => void) {
     },
     draw(stop: number, w: number, h: number, view: Matrix4, camera: Matrix4, sy: number) {
       prepare(stop)
+      // Keep the last complete scene until the new room can be drawn, including its walls.
+      const room = wrap(Math.floor(stop / 3))
+      if (!texture(room, 0) || !texture(room, 1)) return
+      if (wrap(stop, 3) > 1.18 && !texture(wrap(room + 1), 0)) return
       // Keep the backing buffer stable as Safari's address bar slides in and out.
       // The projection still tracks the actual viewport on every frame.
       const resize = !smallDevice || !sizedAt || width !== w || Math.abs(sizedAt - h) > sizedAt * 0.23

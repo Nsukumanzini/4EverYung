@@ -1,38 +1,39 @@
 "use client";
 import { useEffect } from "react";
+import { useArt } from "@/lib/useArt";
 import { money } from "@/lib/catalog";
 export function ArtworkInfo() {
+  const { items } = useArt();
   useEffect(() => {
-    let live = true;
-    const receive = async (e: MessageEvent) => {
+    const frame = document.querySelector("iframe");
+    function send() {
+      frame?.contentWindow?.postMessage(
+        {
+          museumSales: items.map(({ id, price, pricing, availability }) => ({
+            id,
+            price: money(price),
+            pricing,
+            availability,
+          })),
+        },
+        location.origin,
+      );
+    }
+    const receive = (e: MessageEvent) => {
       if (
-        e.origin !== location.origin ||
-        e.source !== document.querySelector("iframe")?.contentWindow ||
-        !/^\d{4}$/.test(e.data?.artwork || "")
+        e.origin === location.origin &&
+        e.source === frame?.contentWindow &&
+        e.data?.artwork
       )
-        return;
-      try {
-        const [{ db }, { doc, getDoc }] = await Promise.all([
-          import("@/lib/firebase"),
-          import("firebase/firestore"),
-        ]);
-        const item = (await getDoc(doc(db, "artworks", e.data.artwork))).data();
-        if (live && item)
-          e.source?.postMessage(
-            {
-              catalogId: e.data.artwork,
-              price: money(item.price),
-              state: item.availability,
-            },
-            { targetOrigin: location.origin },
-          );
-      } catch {}
+        send();
     };
+    frame?.addEventListener("load", send);
     window.addEventListener("message", receive);
+    send();
     return () => {
-      live = false;
       window.removeEventListener("message", receive);
+      frame?.removeEventListener("load", send);
     };
-  }, []);
+  }, [items]);
   return null;
 }

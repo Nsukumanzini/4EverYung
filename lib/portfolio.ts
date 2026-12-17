@@ -12,6 +12,7 @@ export const services = [
   { name: "Custom T-shirts", detail: "Send your design idea and size for a hand-painted tee." },
   { name: "Custom shoes", detail: "Bring your shoes and an idea for a custom painted design." },
   { name: "Murals", detail: "Share your idea, wall dimensions and a photo of the space." },
+  { name: "Custom painting", detail: "Tell Percy which details to keep and what to change." },
 ] as const;
 
 type Category = "Visual Art" | "Graphics" | "Film";

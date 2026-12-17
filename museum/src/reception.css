@@ -274,3 +274,20 @@ header .wordmark .studio-logo,
     50%{transform:perspective(650px) rotateY(7deg) scale(1.045);filter:invert(1) sepia(.4) drop-shadow(0 3px 2px #100910) drop-shadow(0 0 12px #ffce92cc)}
   }
 }
+
+/* Carry the floor into the foreground beneath the welcome controls. */
+#lobby-floor {
+  height: 1550px;
+  background-size: 1672px 941px;
+  background-position: top center;
+  background-repeat: no-repeat;
+  mask-image: linear-gradient(black 826px, transparent 941px);
+  -webkit-mask-image: linear-gradient(black 826px, transparent 941px);
+}
+#lobby-view {
+  mask-image: linear-gradient(transparent, black 75px, black 826px, transparent 941px);
+  -webkit-mask-image: linear-gradient(transparent, black 75px, black 826px, transparent 941px);
+}
+#reception {
+  background: radial-gradient(ellipse at 50% 62%, #593128, #21131c 48%, #100b12 83%);
+}
